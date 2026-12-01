@@ -1,4 +1,5 @@
 import type { Tool } from "@/lib/types";
+import { ImportanceBars } from "./ImportanceBars";
 
 /*
  * Tiny worked examples for the tool picker, all on the same made-up dilemma
@@ -6,12 +7,7 @@ import type { Tool } from "@/lib/types";
  * Spans only: these render inside a <button>.
  */
 
-const Dots = ({ n }: { n: number }) => (
-  <span className="font-mono tracking-tighter">
-    {"●".repeat(n)}
-    <span className="text-ink/20">{"●".repeat(3 - n)}</span>
-  </span>
-);
+const Dots = ({ n }: { n: number }) => <ImportanceBars level={n} />;
 
 function ProsConsExample() {
   const rows = [

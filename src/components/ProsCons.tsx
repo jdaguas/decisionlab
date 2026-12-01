@@ -1,6 +1,7 @@
 "use client";
 
 import { isRuledOut, prosConsSummary } from "@/lib/analysis";
+import { ImportanceBars } from "./ImportanceBars";
 import { DealbreakerToggle } from "./DilemmaDetails";
 import { OptionLink } from "./OptionLink";
 import { OptionImage } from "./OptionImage";
@@ -66,13 +67,12 @@ export function ProsCons({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
                             onKeyDown={(e) => e.key === "Enter" && f.text.trim() && add(o.id, type)}
                           />
                           <button
-                            className="shrink-0 rounded border border-ink/15 px-1.5 py-0.5 font-mono text-xs hover:border-ink"
+                            className="flex h-8 shrink-0 items-center rounded-md border-[1.5px] border-ink/25 bg-white px-2 hover:border-ink"
                             title={`Importance: ${WEIGHT_LABEL[f.weight]} (click to change)`}
                             aria-label={`Importance: ${WEIGHT_LABEL[f.weight]}`}
                             onClick={() => setFactor(f.id, { weight: ((f.weight % 3) + 1) as Factor["weight"] })}
                           >
-                            {"●".repeat(f.weight)}
-                            <span className="text-ink/20">{"●".repeat(3 - f.weight)}</span>
+                            <ImportanceBars level={f.weight} className={type === "pro" ? "text-mint" : "text-coral"} />
                           </button>
                           <button className="btn-ghost shrink-0" aria-label="Remove" onClick={() => remove(f.id)}>
                             ✕
@@ -104,8 +104,8 @@ export function ProsCons({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
         })}
       </div>
       <p className="note text-xs">
-        Tip: click the dots to set importance (● minor, ●● matters, ●●● big deal). The score is just pros minus
-        cons. It&apos;s a nudge, not an answer.
+        Tip: tap the signal bars to set how much each point matters (one bar = minor, two = matters, three = big
+        deal). The score is just pros minus cons. It&apos;s a nudge, not an answer.
       </p>
     </div>
   );

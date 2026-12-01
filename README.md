@@ -21,7 +21,7 @@
 
 | Tool | What you do | What it gives you |
 |---|---|---|
-| **Pros & Cons** | List good and bad points per option, marked minor (●), matters (●●), or big deal (●●●) | A net score per option |
+| **Pros & Cons** | List good and bad points per option, marked minor, matters, or big deal with signal-strength bars | A net score per option |
 | **Weighted** | Pick criteria, set how much each matters, and rate each option 1–5 | % of the best possible score |
 | **2×2 Matrix** | Drag options onto two axes (presets or your own). Rename any label, and make several grids to compare different variables | A quadrant per option, plus an overall standing across grids |
 | **Decision Tree** | Break each option down to any depth (*Cost → Short term → Adoption fees*). Any branch can be a **what if** (chance %) and/or have a **feeling** (😫 −2 … 🤩 +2) | Scores that roll up the tree: what-if siblings by chance, categories by plain average |
