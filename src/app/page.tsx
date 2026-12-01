@@ -30,7 +30,7 @@ export default function Home() {
             <span className="wobble [animation-delay:1.5s]">🔬</span>
           </div>
           <p className="lab-label inline-block rounded-md border-2 border-ink bg-sun px-2 py-0.5 shadow-[2px_2px_0_0_var(--color-ink)]">Experiment № 001 · your dilemma</p>
-          <h1 className="isolate font-display text-3xl font-bold tracking-tight sm:text-5xl">
+          <h1 className="isolate font-display text-3xl font-extrabold tracking-tight sm:text-5xl">
             Too complicated for a coin flip.{" "}
             <span className="relative whitespace-nowrap text-grape">
               <span aria-hidden className="absolute inset-x-0 bottom-1 -z-10 h-3 -rotate-1 bg-sun/80 sm:h-4" />
