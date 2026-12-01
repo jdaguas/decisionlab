@@ -31,7 +31,7 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
       {d.dealbreakers.length > 0 && (
         <div className="card overflow-x-auto">
           <h3 className="mb-1 font-display font-bold">🚫 Dealbreakers first</h3>
-          <p className="mb-3 text-xs text-ink/50">
+          <p className="mb-3 text-xs text-ink/70">
             Does any option break one? Breaking one rules it out no matter how it scores. These are the same
             checks as in Pros &amp; Cons.
           </p>
@@ -49,7 +49,7 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
             <tbody>
               {d.dealbreakers.map((b) => (
                 <tr key={b.id}>
-                  <td className="py-1 pr-2 text-ink/70">{b.text}</td>
+                  <td className="py-1 pr-2 text-ink/85">{b.text}</td>
                   {d.options.map((o) => (
                     <td key={o.id} className="px-2 py-1">
                       <DealbreakerToggle d={d} update={update} optionId={o.id} dealbreakerId={b.id} />
@@ -64,11 +64,11 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
 
       <div className="card overflow-x-auto">
         {d.criteria.length === 0 ? (
-          <p className="text-ink/60">No criteria yet. Add one below or pick a suggestion.</p>
+          <p className="text-ink/80">No criteria yet. Add one below or pick a suggestion.</p>
         ) : (
           <table className="w-full min-w-[480px] border-separate border-spacing-y-2 text-sm">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-wide text-ink/50">
+              <tr className="text-left text-xs uppercase tracking-wide text-ink/70">
                 <th colSpan={2} />
                 <th
                   colSpan={d.options.length}
@@ -78,7 +78,7 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
                 </th>
                 <th />
               </tr>
-              <tr className="text-left text-xs uppercase tracking-wide text-ink/50">
+              <tr className="text-left text-xs uppercase tracking-wide text-ink/70">
                 <th className="pr-2 font-semibold">Criterion</th>
                 <th className="px-2 font-semibold">How much it matters</th>
                 {d.options.map((o, i) => (
@@ -160,7 +160,7 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
             return (
               <div key={r.optionId}>
                 <div className="mb-1 flex justify-between text-sm">
-                  <span className={`font-semibold ${r.ruledOut ? "text-ink/40 line-through" : ""}`}>{o.label}</span>
+                  <span className={`font-semibold ${r.ruledOut ? "text-ink/60 line-through" : ""}`}>{o.label}</span>
                   <span className="font-mono">{r.percent}%</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-sm bg-ink/10">
@@ -177,7 +177,7 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
               </div>
             );
           })}
-          <p className="text-xs text-ink/50">
+          <p className="text-xs text-ink/70">
             % of the best possible score, given your weights. These are your own ratings, not facts.
           </p>
         </div>

@@ -47,7 +47,7 @@ export function AiTakeaway({ d, update, poll }: { d: Dilemma; update: (p: Partia
 
       {loading ? (
         <div className="mt-3 space-y-2" aria-label="Summarizing">
-          <p className="text-sm text-ink/60">Reading everything you filled in…</p>
+          <p className="text-sm text-ink/80">Reading everything you filled in…</p>
           <div className="h-4 w-3/4 animate-pulse rounded bg-grape/15" />
           <div className="h-3 w-full animate-pulse rounded bg-grape/10" />
           <div className="h-3 w-5/6 animate-pulse rounded bg-grape/10" />
@@ -64,19 +64,19 @@ export function AiTakeaway({ d, update, poll }: { d: Dilemma; update: (p: Partia
           {saved.tension && <p className="text-sm"><span className="font-semibold">The trade-off:</span> {saved.tension}</p>}
           {saved.question && <p className="text-sm"><span className="font-semibold">Ask yourself:</span> <em>{saved.question}</em></p>}
           {!saved.enoughData && (
-            <p className="text-xs text-ink/60">This is an early read. Fill in another tool or ask friends for a sharper one.</p>
+            <p className="text-xs text-ink/80">This is an early read. Fill in another tool or ask friends for a sharper one.</p>
           )}
-          <p className="text-xs text-ink/50">Based only on what you entered. AI can miss things, and you make the call.</p>
+          <p className="text-xs text-ink/70">Based only on what you entered. AI can miss things, and you make the call.</p>
         </div>
       ) : (
         <div className="mt-1 space-y-3">
-          <p className="text-sm text-ink/70">
+          <p className="text-sm text-ink/85">
             {ready
               ? "Get a quick read on everything you've filled in, across every tool and your friends' votes."
               : "Fill in any tool above (or get a few friend votes), and AI will sum up what it all points to."}
           </p>
           <button className="btn-primary" disabled={!ready} onClick={run}>✨ Sum up my thinking</button>
-          <p className="text-xs text-ink/50">Sends what you&apos;ve entered to an AI model. Nothing is saved on our servers.</p>
+          <p className="text-xs text-ink/70">Sends what you&apos;ve entered to an AI model. Nothing is saved on our servers.</p>
         </div>
       )}
 

@@ -48,8 +48,8 @@ function WeightedExample() {
   return (
     <span className="block rounded-md border border-ink/10 bg-white p-2">
       <span className="grid grid-cols-[1fr_auto_auto_auto] gap-x-3 gap-y-0.5">
-        <span className="text-ink/50">Matters…</span>
-        <span className="text-ink/50">how much</span>
+        <span className="text-ink/70">Matters…</span>
+        <span className="text-ink/70">how much</span>
         <span className="font-semibold">A</span>
         <span className="font-semibold">B</span>
         {crit.map((c) => (
@@ -64,7 +64,7 @@ function WeightedExample() {
         <span className="border-t border-ink/10 pt-0.5">{total("a")}</span>
         <span className="border-t border-ink/10 pt-0.5 font-semibold text-mint">{total("b")} ✓</span>
       </span>
-      <span className="mt-1 block text-ink/50">Cost matters most, so cheaper B edges ahead.</span>
+      <span className="mt-1 block text-ink/70">Cost matters most, so cheaper B edges ahead.</span>
     </span>
   );
 }
@@ -72,17 +72,17 @@ function WeightedExample() {
 function MatrixExample() {
   return (
     <span className="flex items-stretch gap-2">
-      <span className="flex items-center text-ink/50 [writing-mode:vertical-rl] rotate-180">Fun ↑</span>
+      <span className="flex items-center text-ink/70 [writing-mode:vertical-rl] rotate-180">Fun ↑</span>
       <span className="relative grid h-24 flex-1 grid-cols-2 grid-rows-2 overflow-hidden rounded-md border border-ink/10 bg-white">
-        <span className="border-r border-b border-ink/10 p-1 text-ink/40">Splurge</span>
+        <span className="border-r border-b border-ink/10 p-1 text-ink/60">Splurge</span>
         <span className="border-b border-ink/10 bg-mint-soft/60 p-1 text-right font-semibold text-mint">Sweet spot</span>
-        <span className="border-r border-ink/10 p-1 text-ink/40">Skip it</span>
-        <span className="p-1 text-right text-ink/40">Budget pick</span>
+        <span className="border-r border-ink/10 p-1 text-ink/60">Skip it</span>
+        <span className="p-1 text-right text-ink/60">Budget pick</span>
         <span className="absolute top-[30%] left-[72%] rounded-full bg-grape px-1.5 text-white">A</span>
         <span className="absolute top-[62%] left-[30%] rounded-full bg-ink/60 px-1.5 text-white">B</span>
       </span>
       <span className="sr-only">Horizontal axis: cheaper to the right.</span>
-      <span className="self-end text-ink/50">Cheap →</span>
+      <span className="self-end text-ink/70">Cheap →</span>
     </span>
   );
 }
@@ -90,7 +90,7 @@ function MatrixExample() {
 function TreeExample() {
   const row = (depth: number, text: string, tail?: string) => (
     <span className="flex items-center gap-1" style={{ paddingLeft: depth * 14 }}>
-      {depth > 0 && <span className="text-ink/30">└</span>}
+      {depth > 0 && <span className="text-ink/45">└</span>}
       <span>{text}</span>
       {tail && <span className="ml-auto">{tail}</span>}
     </span>
@@ -118,7 +118,7 @@ export function ToolExample({ tool }: { tool: Tool }) {
   if (!Ex) return null;
   return (
     <span className="block text-[11px] leading-snug text-ink/80">
-      <span className="mb-1 block font-semibold uppercase tracking-wide text-ink/40">Example: Apartment A or B?</span>
+      <span className="mb-1 block font-semibold uppercase tracking-wide text-ink/60">Example: Apartment A or B?</span>
       <Ex />
     </span>
   );

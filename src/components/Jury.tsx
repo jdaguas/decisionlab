@@ -65,7 +65,7 @@ export function Jury({ d, update, poll, syncNote }: Props) {
 
   const shareToggle = (checked: boolean, onChange: (v: boolean) => void) =>
     d.dealbreakers.length > 0 && (
-      <label className="flex items-center justify-center gap-2 text-sm text-ink/70">
+      <label className="flex items-center justify-center gap-2 text-sm text-ink/85">
         <input type="checkbox" className="h-4 w-4 accent-grape" checked={checked} onChange={(e) => onChange(e.target.checked)} />
         Show my dealbreakers to reviewers
       </label>
@@ -76,7 +76,7 @@ export function Jury({ d, update, poll, syncNote }: Props) {
       <div className="card space-y-4 text-center">
         <Beaker className="mx-auto h-14 w-14" />
         <h3 className="font-display text-2xl font-bold">{open ? "Ask your peers what they think" : "Send it out for peer review"}</h3>
-        <p className="mx-auto max-w-md text-ink/70">
+        <p className="mx-auto max-w-md text-ink/85">
           {open
             ? "No options yet? No problem. Friends share their opinions and suggestions, and you can turn the good ones into options with one click."
             : "Friends pick an option and can say why. No sign-up needed."}{" "}
@@ -112,7 +112,7 @@ export function Jury({ d, update, poll, syncNote }: Props) {
               {copied ? "Copied!" : "Copy link"}
             </button>
           </div>
-          <p className="text-xs text-ink/50">
+          <p className="text-xs text-ink/70">
             Anyone with this link can respond and see the results.{" "}
             <Link href={`/j/${d.poll.token}`} target="_blank" className="underline hover:text-grape">
               Open the voting page
@@ -123,13 +123,13 @@ export function Jury({ d, update, poll, syncNote }: Props) {
               : " (This link was created before live updates existed, so it won't pick up new options.)"}
           </p>
           {canEdit && shareToggle(d.poll.shareDealbreakers ?? true, (v) => update({ poll: { ...d.poll!, shareDealbreakers: v } }))}
-          {syncNote && <p className="text-xs text-ink/50">{syncNote}</p>}
+          {syncNote && <p className="text-xs text-ink/70">{syncNote}</p>}
         </div>
 
         <div className="card">
           <div className="mb-3 flex items-center justify-between">
             <h3 className="font-display text-lg font-bold">{poll.data && !poll.data.options.length ? "Open call for input" : "Live results"}</h3>
-            <span className="flex items-center gap-1 text-xs text-ink/50">
+            <span className="flex items-center gap-1 text-xs text-ink/70">
               <span className="h-2 w-2 animate-pulse rounded-full bg-mint" /> updates automatically
             </span>
           </div>
@@ -149,7 +149,7 @@ export function Jury({ d, update, poll, syncNote }: Props) {
               adopted={(text) => d.options.some((o) => o.label.toLowerCase() === text.trim().slice(0, 80).toLowerCase())}
             />
           ) : (
-            !poll.error && <p className="text-ink/50">Loading…</p>
+            !poll.error && <p className="text-ink/70">Loading…</p>
           )}
         </div>
       </div>

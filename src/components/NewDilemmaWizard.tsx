@@ -66,7 +66,7 @@ function ChipInput({
                   <img src={images[v]} alt={v} className="-mx-1 -mt-1 aspect-[4/3] w-[calc(100%+0.5rem)] rounded-md object-cover" />
                 )}
                 <button
-                  className={`absolute top-2 right-2 z-10 rounded px-1.5 hover:text-ink ${images[v] ? "bg-white/90 text-ink/60 shadow-sm" : "text-ink/30 hover:bg-ink/5"}`}
+                  className={`absolute top-2 right-2 z-10 rounded px-1.5 hover:text-ink ${images[v] ? "bg-white/90 text-ink/80 shadow-sm" : "text-ink/45 hover:bg-ink/5"}`}
                   aria-label={`Remove ${label.toLowerCase()} ${v}`}
                   onClick={() => setItems(items.filter((x) => x !== v))}
                 >
@@ -85,7 +85,7 @@ function ChipInput({
             <span key={v} className="chip gap-1 bg-white pr-1" title={v}>
               {display(v)}
               <button
-                className="rounded px-1 text-ink/40 hover:bg-ink/5 hover:text-ink"
+                className="rounded px-1 text-ink/60 hover:bg-ink/5 hover:text-ink"
                 aria-label={`Remove ${label.toLowerCase()} ${v}`}
                 onClick={() => setItems(items.filter((x) => x !== v))}
               >
@@ -125,9 +125,9 @@ function ChipInput({
       {extra && items.length < max && extra}
       {open.length > 0 && items.length < max && (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs text-ink/40">Suggestions:</span>
+          <span className="text-xs text-ink/60">Suggestions:</span>
           {open.map((x) => (
-            <button key={x} className="chip border-dashed bg-white text-xs text-ink/60 hover:bg-grape-soft hover:text-ink" onClick={() => add(x)}>
+            <button key={x} className="chip border-dashed bg-white text-xs text-ink/80 hover:bg-grape-soft hover:text-ink" onClick={() => add(x)}>
               + {x}
             </button>
           ))}
@@ -164,7 +164,7 @@ function OptionSlot({
   const name = `option ${index + 1}`;
   return (
     <li className="card-sub relative flex items-center gap-3 p-2.5 transition focus-within:shadow-[4px_4px_0_0_var(--color-mint)] sm:flex-col sm:items-stretch sm:p-3">
-      <span className="lab-label absolute -top-2.5 left-3 rounded border-[1.5px] border-ink bg-white px-1.5 text-[10px] text-ink/70">Option {String.fromCharCode(65 + index)}</span>
+      <span className="lab-label absolute -top-2.5 left-3 rounded border-[1.5px] border-ink bg-white px-1.5 text-[10px] text-ink/85">Option {String.fromCharCode(65 + index)}</span>
       <div className="relative shrink-0">
         <PhotoPicker
           label={slot.image ? `Change photo for ${name}` : `Add a photo to ${name}`}
@@ -175,14 +175,14 @@ function OptionSlot({
             // eslint-disable-next-line @next/next/no-img-element -- local data: URL preview
             <img src={slot.image} alt="" className="h-16 w-16 rounded-md object-cover sm:aspect-[4/3] sm:h-auto sm:w-full" />
           ) : (
-            <span className="grid h-16 w-16 place-items-center rounded-md border-2 border-dashed border-ink/15 bg-paper text-ink/35 transition group-hover:border-grape group-hover:bg-grape-soft/40 group-hover:text-grape sm:aspect-[4/3] sm:h-auto sm:w-full">
+            <span className="grid h-16 w-16 place-items-center rounded-md border-2 border-dashed border-ink/15 bg-paper text-ink/55 transition group-hover:border-grape group-hover:bg-grape-soft/40 group-hover:text-grape sm:aspect-[4/3] sm:h-auto sm:w-full">
               <AddPhotoIcon className="h-7 w-7 sm:h-9 sm:w-9" />
             </span>
           )}
         </PhotoPicker>
         {slot.image && (
           <button
-            className="absolute right-1 bottom-1 rounded bg-white/90 px-1.5 text-xs font-medium text-ink/70 shadow-sm hover:text-coral"
+            className="absolute right-1 bottom-1 rounded bg-white/90 px-1.5 text-xs font-medium text-ink/85 shadow-sm hover:text-coral"
             aria-label={`Remove photo from ${name}`}
             onClick={() => onChange({ image: undefined })}
           >
@@ -220,7 +220,7 @@ function OptionSlot({
       </div>
       {canRemove && (
         <button
-          className="absolute -top-2 -right-2 z-10 grid h-6 w-6 place-items-center rounded-full border border-ink/15 bg-white text-xs text-ink/50 shadow-sm hover:border-coral hover:text-coral"
+          className="absolute -top-2 -right-2 z-10 grid h-6 w-6 place-items-center rounded-full border border-ink/15 bg-white text-xs text-ink/70 shadow-sm hover:border-coral hover:text-coral"
           aria-label={`Remove ${name}`}
           onClick={onRemove}
         >
@@ -319,7 +319,7 @@ export function NewDilemmaWizard() {
 
   return (
     <div className="card space-y-5">
-      <ol className="lab-label flex flex-wrap items-center gap-2 text-ink/50">
+      <ol className="lab-label flex flex-wrap items-center gap-2 text-ink/70">
         {STEPS.map((s, i) => (
           <li key={s} className="flex items-center gap-2">
             <button
@@ -327,11 +327,11 @@ export function NewDilemmaWizard() {
               onClick={() => setStep(i)}
               className={`flex items-center gap-1.5 ${i === step ? "text-ink" : i < step ? "hover:text-ink" : ""}`}
             >
-              <span className={`grid h-6 w-6 place-items-center rounded-full border-2 border-ink font-mono text-[10px] font-bold ${i <= step ? "bg-grape text-white" : "bg-white text-ink/50"}`}>
+              <span className={`grid h-6 w-6 place-items-center rounded-full border-2 border-ink font-mono text-[10px] font-bold ${i <= step ? "bg-grape text-white" : "bg-white text-ink/70"}`}>
                 {i < step ? "✓" : i + 1}
               </span>
               {s}
-              {i > 0 && <span className="hidden font-normal text-ink/40 sm:inline">(optional)</span>}
+              {i > 0 && <span className="hidden font-normal text-ink/60 sm:inline">(optional)</span>}
             </button>
             {i < STEPS.length - 1 && <span className="h-0.5 w-4 bg-ink/30 sm:w-6" />}
           </li>
@@ -355,7 +355,7 @@ export function NewDilemmaWizard() {
             }}
           />
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs text-ink/50">Try one:</span>
+            <span className="text-xs text-ink/70">Try one:</span>
             {EXAMPLES.map((ex) => (
               <button key={ex} className="chip bg-white text-left text-xs hover:bg-grape-soft" onClick={() => setQuestion(ex)}>
                 {ex}
@@ -389,11 +389,11 @@ export function NewDilemmaWizard() {
           )}
           <div>
             <h2 className="font-display text-xl font-semibold">What are your options?</h2>
-            <p className="text-sm text-ink/60">Give each one a name, a photo, or both. Blank boxes are skipped.</p>
+            <p className="text-sm text-ink/80">Give each one a name, a photo, or both. Blank boxes are skipped.</p>
           </div>
           {isYesNo(question) && slots.every((s) => !s.text.trim() && !s.image) && (
             <button
-              className="chip border-dashed bg-white text-xs text-ink/70 hover:bg-grape-soft hover:text-ink"
+              className="chip border-dashed bg-white text-xs text-ink/85 hover:bg-grape-soft hover:text-ink"
               onClick={() => setSlots([{ key: uid(), text: "Yes" }, { key: uid(), text: "No" }])}
             >
               + Just Yes / No
@@ -419,7 +419,7 @@ export function NewDilemmaWizard() {
             {slots.length < MAX_OPTIONS && (
               <li>
                 <button
-                  className="flex h-full min-h-16 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-ink/15 p-3 text-sm font-medium text-ink/50 transition hover:border-grape hover:bg-grape-soft/40 hover:text-grape"
+                  className="flex h-full min-h-16 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-ink/15 p-3 text-sm font-medium text-ink/70 transition hover:border-grape hover:bg-grape-soft/40 hover:text-grape"
                   onClick={() => {
                     setSlots((cur) => [...cur, { key: uid(), text: "" }]);
                     setTimeout(() => document.querySelector<HTMLInputElement>(`[data-slot="${slots.length}"]`)?.focus());
@@ -430,7 +430,7 @@ export function NewDilemmaWizard() {
               </li>
             )}
           </ul>
-          <p className="text-xs text-ink/50">
+          <p className="text-xs text-ink/70">
             Tip: paste a link (Zillow, a menu…) into a box and we&apos;ll keep it with that option. Don&apos;t have options
             yet? Leave them blank and your friends can suggest some.
           </p>
@@ -441,7 +441,7 @@ export function NewDilemmaWizard() {
         <div className="space-y-3">
           <div>
             <h2 className="font-display text-xl font-semibold">Any dealbreakers?</h2>
-            <p className="text-sm text-ink/60">
+            <p className="text-sm text-ink/80">
               Things that are non-negotiable. Any option that breaks one gets ruled out, in every tool.
             </p>
           </div>
@@ -467,7 +467,7 @@ export function NewDilemmaWizard() {
         ) : <span />}
         <div className="flex items-center gap-2">
           {step === 1 && !filled.length && (
-            <span className="hidden text-xs text-ink/50 sm:inline">No options: you&apos;ll gather opinions first</span>
+            <span className="hidden text-xs text-ink/70 sm:inline">No options: you&apos;ll gather opinions first</span>
           )}
           <button className="btn-primary whitespace-nowrap" onClick={next}>
             {step === 2 ? "Open the lab →" : step === 1 && !filled.length ? "Skip →" : "Next →"}

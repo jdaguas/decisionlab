@@ -33,7 +33,7 @@ export function ProsCons({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
                 <div className="flex items-start gap-3">
                   <OptionImage o={o} size="thumb" className="h-14 w-14" />
                   <div>
-                  <h3 className={`font-display text-lg font-bold ${out ? "text-ink/40 line-through" : ""}`}>{o.label}</h3>
+                  <h3 className={`font-display text-lg font-bold ${out ? "text-ink/60 line-through" : ""}`}>{o.label}</h3>
                   <OptionLink url={o.url} />
                   </div>
                 </div>
@@ -87,11 +87,11 @@ export function ProsCons({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
               ))}
               {d.dealbreakers.length > 0 && (
                 <div className="border-t border-ink/10 pt-3">
-                  <h4 className="mb-2 text-sm font-bold text-ink/70">🚫 Dealbreakers</h4>
+                  <h4 className="mb-2 text-sm font-bold text-ink/85">🚫 Dealbreakers</h4>
                   <ul className="space-y-1.5">
                     {d.dealbreakers.map((b) => (
                       <li key={b.id} className="flex items-center justify-between gap-2 text-sm">
-                        <span className="text-ink/70">{b.text}</span>
+                        <span className="text-ink/85">{b.text}</span>
                         <DealbreakerToggle d={d} update={update} optionId={o.id} dealbreakerId={b.id} />
                       </li>
                     ))}

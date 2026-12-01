@@ -10,8 +10,8 @@ import { AiTakeaway } from "./AiTakeaway";
 function Signal({ name, value, hint }: { name: string; value: string | null; hint: string }) {
   return (
     <div className="rounded-md border-[1.5px] border-ink/70 bg-white p-3 shadow-[2px_2px_0_0_var(--color-grape)]">
-      <div className="lab-label text-[10px] text-ink/60">{name}</div>
-      <div className="font-display font-bold">{value ?? <span className="text-ink/40">{hint}</span>}</div>
+      <div className="lab-label text-[10px] text-ink/80">{name}</div>
+      <div className="font-display font-bold">{value ?? <span className="text-ink/60">{hint}</span>}</div>
     </div>
   );
 }
@@ -35,7 +35,7 @@ export function Decide({ d, update, poll }: { d: Dilemma; update: (p: Partial<Di
     return (
       <section className="card space-y-1">
         <h2 className="font-display text-2xl font-bold">📝 Your conclusion</h2>
-        <p className="text-sm text-ink/60">Once you have at least two options, you can compare where each tool landed and record your decision here.</p>
+        <p className="text-sm text-ink/80">Once you have at least two options, you can compare where each tool landed and record your decision here.</p>
       </section>
     );
   }
@@ -45,7 +45,7 @@ export function Decide({ d, update, poll }: { d: Dilemma; update: (p: Partial<Di
       <h2 className="font-display text-2xl font-bold">📝 Your conclusion</h2>
 
       <div>
-        <p className="mb-2 text-sm text-ink/60">Here&apos;s where each method landed:</p>
+        <p className="mb-2 text-sm text-ink/80">Here&apos;s where each method landed:</p>
         <div className="grid gap-2 sm:grid-cols-3 lg:grid-cols-5">
           <Signal name="Pros & Cons" value={L(pc)} hint={d.factors.length ? "Tied" : "Not tried yet"} />
           <Signal name="Weighted" value={L(w)} hint={d.criteria.length ? "Tied / all ruled out" : "Not tried yet"} />
@@ -66,7 +66,7 @@ export function Decide({ d, update, poll }: { d: Dilemma; update: (p: Partial<Di
         <div className="rounded-lg border-2 border-ink bg-mint-soft p-4 shadow-[3px_3px_0_0_var(--color-mint)]">
           <p className="text-sm font-semibold text-mint">Decided {new Date(d.outcome.decidedAt).toLocaleDateString()}</p>
           <p className="font-display text-2xl font-semibold tracking-tight">{labelOf(d.options, d.outcome.optionId)}</p>
-          {d.outcome.note && <p className="mt-1 text-ink/70">&ldquo;{d.outcome.note}&rdquo;</p>}
+          {d.outcome.note && <p className="mt-1 text-ink/85">&ldquo;{d.outcome.note}&rdquo;</p>}
           <button className="btn-ghost mt-2" onClick={() => setEditing(true)}>Change my mind</button>
         </div>
       ) : (
@@ -88,7 +88,7 @@ export function Decide({ d, update, poll }: { d: Dilemma; update: (p: Partial<Di
             </div>
           </fieldset>
           <div>
-            <label htmlFor="note" className="label">Why? <span className="font-normal text-ink/50">(optional, for future you)</span></label>
+            <label htmlFor="note" className="label">Why? <span className="font-normal text-ink/70">(optional, for future you)</span></label>
             <input id="note" className="input" maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} placeholder="e.g. It's a once-in-a-lifetime show, and I'll work Thursday" />
           </div>
           <button

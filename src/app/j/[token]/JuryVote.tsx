@@ -60,7 +60,7 @@ export default function JuryVote() {
   if (!data) {
     return (
       <div className="card mx-auto max-w-md text-center">
-        {error ? <p className="font-semibold">{error}</p> : <p className="text-ink/50">Opening the lab notebook…</p>}
+        {error ? <p className="font-semibold">{error}</p> : <p className="text-ink/70">Opening the lab notebook…</p>}
       </div>
     );
   }
@@ -77,7 +77,7 @@ export default function JuryVote() {
       {data.dealbreakers.length > 0 && (
         <div className="rounded-md border border-coral/30 bg-coral-soft/40 px-4 py-3 text-sm">
           <p className="mb-1 font-semibold">Their dealbreakers:</p>
-          <ul className="list-inside list-disc text-ink/70">
+          <ul className="list-inside list-disc text-ink/85">
             {data.dealbreakers.map((b) => <li key={b}>{b}</li>)}
           </ul>
         </div>
@@ -118,7 +118,7 @@ export default function JuryVote() {
                       {o.imageId ? (
                         <OptionImage o={o} size="hero" className="rounded-none" />
                       ) : (
-                        <div className="grid aspect-square place-items-center bg-ink/5 text-xs text-ink/40">No photo</div>
+                        <div className="grid aspect-square place-items-center bg-ink/5 text-xs text-ink/60">No photo</div>
                       )}
                       <div className={`flex items-center justify-between gap-2 px-3 py-2 text-sm font-semibold ${choice === o.id ? "bg-grape text-white" : ""}`}>
                         <span>{choice === o.id && "✓ "}{o.label}</span>
@@ -152,7 +152,7 @@ export default function JuryVote() {
               {open ? (
                 "What do you think? Suggest an option or share your take."
               ) : (
-                <>Reviewer comments <span className="font-normal text-ink/50">(optional, but it helps!)</span></>
+                <>Reviewer comments <span className="font-normal text-ink/70">(optional, but it helps!)</span></>
               )}
             </label>
             <textarea
@@ -160,7 +160,7 @@ export default function JuryVote() {
               placeholder={open ? "e.g. Try the new ramen place on Clark. You can paste a link too." : "Why this one?"}
               value={reason} onChange={(e) => setReason(e.target.value)}
             />
-            <p className="text-right text-xs text-ink/40">{reason.length}/280</p>
+            <p className="text-right text-xs text-ink/60">{reason.length}/280</p>
           </div>
           {err && <p role="status" className="text-sm font-medium text-coral">{err}</p>}
           <button
@@ -170,11 +170,11 @@ export default function JuryVote() {
           >
             {submitting ? "Submitting…" : open ? "Share my opinion" : "Cast my vote"}
           </button>
-          <p className="text-center text-xs text-ink/50">Anonymous: your name isn&apos;t collected. What you write is visible to everyone with this link.</p>
+          <p className="text-center text-xs text-ink/70">Anonymous: your name isn&apos;t collected. What you write is visible to everyone with this link.</p>
         </div>
       )}
 
-      <p className="text-center text-sm text-ink/60">
+      <p className="text-center text-sm text-ink/80">
         Got your own dilemma? <Link href="/" className="font-semibold text-grape underline">Start one on DecisionLab</Link>
       </p>
     </div>

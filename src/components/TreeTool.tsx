@@ -29,7 +29,7 @@ type Ctx = {
 function Score({ v, approx }: { v: number; approx?: boolean }) {
   const f = feelingFor(v);
   return (
-    <span className="shrink-0 rounded bg-ink/[0.04] px-1.5 py-0.5 text-xs text-ink/70" title={`${f.label} (${fmt(v)})`}>
+    <span className="shrink-0 rounded bg-ink/[0.04] px-1.5 py-0.5 text-xs text-ink/85" title={`${f.label} (${fmt(v)})`}>
       {approx && "≈ "}
       {f.emoji} <span className="font-mono">{fmt(v)}</span>
     </span>
@@ -52,7 +52,7 @@ function FeelingPicker({ value, onPick, label }: { value: number; onPick: (v: nu
           {f.emoji}
         </button>
       ))}
-      <button className="px-1 text-xs text-ink/30 hover:text-ink" aria-label="Remove feeling" title="Remove feeling" onClick={() => onPick(null)}>
+      <button className="px-1 text-xs text-ink/45 hover:text-ink" aria-label="Remove feeling" title="Remove feeling" onClick={() => onPick(null)}>
         ✕
       </button>
     </span>
@@ -68,7 +68,7 @@ function Branches({ list, ctx }: { list: TreeNode[]; ctx: Ctx }) {
         <Branch key={n.id} n={n} ctx={ctx} />
       ))}
       {sum !== null && sum !== 100 && (
-        <li className="pl-6 text-[11px] text-ink/40">Chances here add to {sum}%, so they&apos;re scaled to 100%.</li>
+        <li className="pl-6 text-[11px] text-ink/60">Chances here add to {sum}%, so they&apos;re scaled to 100%.</li>
       )}
     </ul>
   );
@@ -89,7 +89,7 @@ function Branch({ n, ctx }: { n: TreeNode; ctx: Ctx }) {
       <div className="group flex flex-wrap items-center gap-1.5 py-0.5">
         {n.children.length > 0 ? (
           <button
-            className="w-4 shrink-0 text-xs text-ink/40 hover:text-ink"
+            className="w-4 shrink-0 text-xs text-ink/60 hover:text-ink"
             aria-label={n.collapsed ? `Expand ${name}` : `Collapse ${name}`}
             aria-expanded={!n.collapsed}
             onClick={() => patch({ collapsed: !n.collapsed })}
@@ -121,7 +121,7 @@ function Branch({ n, ctx }: { n: TreeNode; ctx: Ctx }) {
             }
           }}
         />
-        {n.collapsed && <span className="text-xs text-ink/40">({countNodes(n.children)} inside)</span>}
+        {n.collapsed && <span className="text-xs text-ink/60">({countNodes(n.children)} inside)</span>}
         {rolled !== null && <Score v={rolled} approx />}
 
         {n.chance != null && (
@@ -134,7 +134,7 @@ function Branch({ n, ctx }: { n: TreeNode; ctx: Ctx }) {
               onChange={(e) => patch({ chance: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })}
             />
             %
-            <button className="ml-0.5 text-ink/30 hover:text-ink" aria-label="Remove chance" title="Remove chance" onClick={() => patch({ chance: null })}>✕</button>
+            <button className="ml-0.5 text-ink/45 hover:text-ink" aria-label="Remove chance" title="Remove chance" onClick={() => patch({ chance: null })}>✕</button>
           </label>
         )}
         {n.value != null && (
@@ -176,7 +176,7 @@ function Branch({ n, ctx }: { n: TreeNode; ctx: Ctx }) {
             rows={1}
             maxLength={280}
             autoFocus={!n.note}
-            className="input mb-1 resize-y py-1 text-xs text-ink/70"
+            className="input mb-1 resize-y py-1 text-xs text-ink/85"
             placeholder="Note…"
             value={n.note}
             aria-label={`Note for ${name}`}
@@ -234,10 +234,10 @@ export function TreeTool({ d, update }: Props) {
                   }`}
                 >
                   <OptionImage o={o} size="thumb" className="h-8 w-8" />
-                  <span className={`font-display font-semibold ${out ? "text-ink/40 line-through" : ""}`}>{o.label}</span>
+                  <span className={`font-display font-semibold ${out ? "text-ink/60 line-through" : ""}`}>{o.label}</span>
                   {score !== null && <Score v={score} />}
                   {score !== null && (
-                    <span className="text-xs text-ink/50">
+                    <span className="text-xs text-ink/70">
                       {feelingFor(score).label} overall{best === o.id && <span className="ml-1 font-semibold text-grape">★ best so far</span>}
                     </span>
                   )}

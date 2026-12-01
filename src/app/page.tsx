@@ -64,7 +64,7 @@ export default function Home() {
                     </span>
                   ))}
                 </div>
-                <div className="mt-auto flex items-center justify-between text-sm text-ink/60">
+                <div className="mt-auto flex items-center justify-between text-sm text-ink/80">
                   <span>
                     {d.outcome ? (
                       <>✅ Decided: <strong className="text-ink">{labelOf(d.options, d.outcome.optionId)}</strong></>

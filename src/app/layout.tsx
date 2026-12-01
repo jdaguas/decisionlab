@@ -40,7 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               </span>
               DecisionLab
             </Link>
-            <span className="lab-label hidden items-center gap-2 text-ink/60 sm:flex">
+            <span className="lab-label hidden items-center gap-2 text-ink/80 sm:flex">
               <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-mint" />
               Lab open · Overthink it, but make it fun
             </span>
@@ -49,7 +49,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         </header>
         {/* Center column: a see-through cream sheet, so the circles still show faintly behind it. */}
         <main className="mx-auto w-full max-w-5xl flex-1 bg-[rgba(255,246,222,0.6)] px-4 py-8 sm:border-x-[1.5px] sm:border-ink/15 sm:px-8">{children}</main>
-        <footer className="mx-4 mb-6 mt-4 flex sm:mx-auto max-w-5xl items-center gap-2 rounded-2xl border-2 border-ink bg-white px-4 py-1.5 text-center text-xs text-ink/70 shadow-[3px_3px_0_0_var(--color-ink)]">
+        <footer className="mx-4 mb-6 mt-4 flex sm:mx-auto max-w-5xl items-center gap-2 rounded-2xl border-2 border-ink bg-white px-4 py-1.5 text-center text-xs text-ink/85 shadow-[3px_3px_0_0_var(--color-ink)]">
           <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-sun text-sm">🥼</span>
           DecisionLab helps you think. It doesn&apos;t know the right answer, and neither do your reviewers.
         </footer>

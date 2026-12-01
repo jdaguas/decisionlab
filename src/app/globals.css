@@ -65,7 +65,7 @@ body {
     @apply bg-white text-ink hover:bg-sun/30;
   }
   .btn-ghost {
-    @apply inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-ink/60 hover:bg-ink/5 hover:text-ink;
+    @apply inline-flex items-center gap-1 rounded-md px-2 py-1 text-sm font-medium text-ink/80 hover:bg-ink/5 hover:text-ink;
   }
   .input {
     @apply w-full rounded-md border-2 border-ink/20 bg-white px-3 py-2 outline-none transition focus:border-ink focus:shadow-[2px_2px_0_0_var(--color-grape)];
@@ -96,7 +96,7 @@ body {
   /* Loose text sitting on the graph paper: a small frosted note card so the
      background shapes never compete with it. */
   .note {
-    @apply w-fit max-w-full rounded-md border-[1.5px] border-ink/20 bg-white/90 px-3 py-1.5 text-ink/75 backdrop-blur-sm;
+    @apply w-fit max-w-full rounded-md border-[1.5px] border-ink/20 bg-white/90 px-3 py-1.5 text-ink/90 backdrop-blur-sm;
   }
   /* Loose headings: a paper-colored highlight behind each line of text. */
   .on-paper {

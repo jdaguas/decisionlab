@@ -120,7 +120,7 @@ function ChooseHow({ d, update }: { d: Dilemma; update: (p: Partial<Dilemma>) =>
         <div>
           <button className="btn-ghost -ml-2 mb-1" onClick={() => setSelf(false)}>← Back</button>
           <h2 className="font-display text-xl font-semibold">Pick a way to think it through</h2>
-          <p className="text-sm text-ink/60">
+          <p className="text-sm text-ink/80">
             Not sure? Start with Pros &amp; Cons. <span className="hidden sm:inline">Hover over a tool to see an example. </span>
             You can switch tools anytime, and your work is kept.
           </p>
@@ -138,7 +138,7 @@ function ChooseHow({ d, update }: { d: Dilemma; update: (p: Partial<Dilemma>) =>
                 {i === 0 && <span className="lab-label rounded border-[1.5px] border-ink bg-sun px-1.5 py-0.5 text-[10px] text-ink">Start here</span>}
               </div>
               <span className="mt-1 block text-sm text-ink/80">{t.what}</span>
-              <span className="mt-0.5 block text-xs text-ink/50">Best for: {t.best}</span>
+              <span className="mt-0.5 block text-xs text-ink/70">Best for: {t.best}</span>
               {/* Example: always shown on phones (no hover), expands on hover/focus on bigger screens. */}
               <span className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-out sm:grid-rows-[0fr] sm:group-hover:grid-rows-[1fr] sm:group-focus-visible:grid-rows-[1fr]">
                 <span className="overflow-hidden">
@@ -158,7 +158,7 @@ function ChooseHow({ d, update }: { d: Dilemma; update: (p: Partial<Dilemma>) =>
           <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink bg-white text-lg" aria-hidden>💬</span>
           <span className="min-w-0 flex-1">
             <span className="block font-display font-semibold">Rather ask friends? Try Peer Review</span>
-            <span className="block text-sm text-ink/70">Send a link and they vote on their phones. You can use the tools above anytime too.</span>
+            <span className="block text-sm text-ink/85">Send a link and they vote on their phones. You can use the tools above anytime too.</span>
           </span>
           <span className="text-sm font-semibold text-ink group-hover:underline">Get a share link →</span>
         </button>
@@ -177,13 +177,13 @@ function ChooseHow({ d, update }: { d: Dilemma; update: (p: Partial<Dilemma>) =>
         <button onClick={() => setSelf(true)} className="card group text-left transition hover:-translate-y-1 hover:bg-grape-soft hover:shadow-[7px_7px_0_0_var(--color-ink)]">
           <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-ink bg-grape-soft text-3xl shadow-[2px_2px_0_0_var(--color-ink)]" aria-hidden>🧠</span>
           <h3 className="mt-2 font-display text-lg font-semibold">Decide myself</h3>
-          <p className="mt-1 text-sm text-ink/70">Weigh your {d.options.length} options with a simple tool like pros &amp; cons. Takes a few minutes.</p>
+          <p className="mt-1 text-sm text-ink/85">Weigh your {d.options.length} options with a simple tool like pros &amp; cons. Takes a few minutes.</p>
           <span className="mt-3 inline-block text-sm font-semibold text-grape group-hover:underline">Choose a tool →</span>
         </button>
         <button onClick={() => pick("jury")} className="card group text-left transition hover:-translate-y-1 hover:bg-mint-soft hover:shadow-[7px_7px_0_0_var(--color-ink)]">
           <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-ink bg-mint-soft text-3xl shadow-[2px_2px_0_0_var(--color-ink)]" aria-hidden>💬</span>
           <h3 className="mt-2 font-display text-lg font-semibold">Ask my friends</h3>
-          <p className="mt-1 text-sm text-ink/70">Get a link to text your friends. They vote on their phones, no account needed.</p>
+          <p className="mt-1 text-sm text-ink/85">Get a link to text your friends. They vote on their phones, no account needed.</p>
           <span className="mt-3 inline-block text-sm font-semibold text-grape group-hover:underline">Get a share link →</span>
         </button>
       </div>
@@ -195,7 +195,7 @@ function NeedsOptions({ onJury }: { onJury: () => void }) {
   return (
     <div className="card space-y-3 text-center">
       <p className="font-display text-lg font-semibold">This tool compares options.</p>
-      <p className="mx-auto max-w-md text-sm text-ink/60">
+      <p className="mx-auto max-w-md text-sm text-ink/80">
         Add at least two options in the box above, or ask your friends for ideas first.
       </p>
       <button className="btn-secondary" onClick={onJury}>Ask your peers for ideas →</button>
@@ -223,7 +223,7 @@ export default function Workspace() {
     return (
       <div className="card mx-auto max-w-md space-y-3 text-center">
         <p className="font-display text-xl font-bold">We couldn&apos;t find that dilemma.</p>
-        <p className="text-sm text-ink/60">Dilemmas are saved in the browser where you created them.</p>
+        <p className="text-sm text-ink/80">Dilemmas are saved in the browser where you created them.</p>
         <Link href="/" className="btn-primary">Back home</Link>
       </div>
     );
@@ -255,7 +255,7 @@ export default function Workspace() {
                   aria-current={d.tool === t.id ? "page" : undefined}
                   onClick={() => update({ tool: t.id })}
                   className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg border-2 px-3 py-1.5 text-sm font-semibold transition ${
-                    d.tool === t.id ? g.active : "border-transparent text-ink/70 hover:border-ink/30 hover:bg-white hover:text-ink"
+                    d.tool === t.id ? g.active : "border-transparent text-ink/85 hover:border-ink/30 hover:bg-white hover:text-ink"
                   }`}
                 >
                   <span aria-hidden>{t.icon}</span>

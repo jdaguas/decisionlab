@@ -79,7 +79,7 @@ export function PhotoPicker({
           }
         }}
       />
-      {busy ? <span className="text-xs text-ink/50">Adding…</span> : children}
+      {busy ? <span className="text-xs text-ink/70">Adding…</span> : children}
     </label>
   );
 }
@@ -206,9 +206,9 @@ function OptionCard({ d, update, optionId, onRemove, index }: Props & { optionId
         if (url) patchOption((x) => ({ ...x, url }));
       }}
     >
-      <span className="lab-label absolute -top-2.5 left-3 rounded border-[1.5px] border-ink bg-white px-1.5 text-[10px] text-ink/70">Option {String.fromCharCode(65 + index)}</span>
+      <span className="lab-label absolute -top-2.5 left-3 rounded border-[1.5px] border-ink bg-white px-1.5 text-[10px] text-ink/85">Option {String.fromCharCode(65 + index)}</span>
       <button
-        className="absolute top-2 right-2 rounded px-1.5 text-ink/30 hover:bg-ink/5 hover:text-ink"
+        className="absolute top-2 right-2 rounded px-1.5 text-ink/45 hover:bg-ink/5 hover:text-ink"
         aria-label={`Remove option ${o.label}`}
         onClick={onRemove}
       >
@@ -246,7 +246,7 @@ function OptionCard({ d, update, optionId, onRemove, index }: Props & { optionId
         />
       ) : (
         <button
-          className={`pr-6 text-left font-display text-lg font-semibold leading-snug decoration-dotted underline-offset-4 hover:underline ${broken.length ? "text-ink/40 line-through" : ""}`}
+          className={`pr-6 text-left font-display text-lg font-semibold leading-snug decoration-dotted underline-offset-4 hover:underline ${broken.length ? "text-ink/60 line-through" : ""}`}
           title="Click to rename"
           aria-label={`${o.label}. Click to rename.`}
           onClick={() => {
@@ -285,15 +285,15 @@ function OptionCard({ d, update, optionId, onRemove, index }: Props & { optionId
         ) : o.url ? (
           <div className="flex items-center gap-2">
             <OptionLink url={o.url} />
-            <button className="text-xs text-ink/40 hover:text-ink" onClick={() => setEditingLink(true)}>Edit</button>
+            <button className="text-xs text-ink/60 hover:text-ink" onClick={() => setEditingLink(true)}>Edit</button>
           </div>
         ) : (
           <span className="flex gap-3">
-            <button className="text-xs font-medium text-ink/40 hover:text-grape" onClick={() => setEditingLink(true)}>
+            <button className="text-xs font-medium text-ink/60 hover:text-grape" onClick={() => setEditingLink(true)}>
               🔗 Add link
             </button>
             {!o.image && !o.imageId && (
-              <PhotoPicker label={`Add a photo to ${o.label}`} onPhotos={([p]) => setPhoto(p)} className="text-xs font-medium text-ink/40 hover:text-grape">
+              <PhotoPicker label={`Add a photo to ${o.label}`} onPhotos={([p]) => setPhoto(p)} className="text-xs font-medium text-ink/60 hover:text-grape">
                 📷 Add photo
               </PhotoPicker>
             )}
@@ -347,7 +347,7 @@ export function DilemmaDetails({ d, update }: Props) {
           </div>
         )}
         <h2 className="mb-2 lab-label text-ink">
-          Options <span className="ml-1 font-sans text-sm font-medium normal-case tracking-normal text-ink/70">· drag in photos or links</span>
+          Options <span className="ml-1 font-sans text-sm font-medium normal-case tracking-normal text-ink/85">· drag in photos or links</span>
         </h2>
         <ul className="grid gap-x-4 gap-y-6 pt-2 sm:grid-cols-2 lg:grid-cols-3">
           {d.options.map((o, i) => (
@@ -379,13 +379,13 @@ export function DilemmaDetails({ d, update }: Props) {
           )}
           {d.options.length < 6 && (d.options.length < 2 || adding) && (
             <li className="flex min-h-28 flex-col justify-center gap-2 rounded-lg border-2 border-dashed border-ink/40 bg-white/60 p-4">
-              <span className="text-sm text-ink/50">
+              <span className="text-sm text-ink/70">
                 {d.options.length === 0 ? "No options yet. You're gathering opinions." : d.options.length === 1 ? "Add one more to compare." : "Another option?"}
               </span>
               <PhotoPicker
                 multiple
                 label="Add photos as options"
-                className="text-xs font-medium text-ink/50 hover:text-grape"
+                className="text-xs font-medium text-ink/70 hover:text-grape"
                 onPhotos={(photos) => {
                   const room = 6 - d.options.length;
                   const taken = d.options.map((x) => x.label);
@@ -417,12 +417,12 @@ export function DilemmaDetails({ d, update }: Props) {
                 }}
               />
               {adding && (
-                <button className="self-start text-xs font-medium text-ink/50 hover:text-ink" onClick={() => setAdding(false)}>Cancel</button>
+                <button className="self-start text-xs font-medium text-ink/70 hover:text-ink" onClick={() => setAdding(false)}>Cancel</button>
               )}
             </li>
           )}
         </ul>
-        {dropNote && <p className="mt-2 text-xs text-ink/50">{dropNote}</p>}
+        {dropNote && <p className="mt-2 text-xs text-ink/70">{dropNote}</p>}
       </div>
 
       <div className="mt-6 border-t-2 border-dashed border-ink/25 pt-5">
@@ -432,7 +432,7 @@ export function DilemmaDetails({ d, update }: Props) {
             <span key={b.id} className="chip gap-1 border-coral/30 bg-coral-soft/50 pr-1">
               🚫 {b.text}
               <button
-                className="rounded px-1 text-ink/40 hover:bg-ink/5 hover:text-ink"
+                className="rounded px-1 text-ink/60 hover:bg-ink/5 hover:text-ink"
                 aria-label={`Remove dealbreaker ${b.text}`}
                 onClick={() => {
                   const fails = Object.fromEntries(
@@ -449,7 +449,7 @@ export function DilemmaDetails({ d, update }: Props) {
               </button>
             </span>
           ))}
-          {d.dealbreakers.length === 0 && <span className="text-sm text-ink/50">None.</span>}
+          {d.dealbreakers.length === 0 && <span className="text-sm text-ink/70">None.</span>}
           {d.dealbreakers.length < 6 && (
             <div className="w-full max-w-xs">
             <AddInline
@@ -482,7 +482,7 @@ export function DealbreakerToggle({
       aria-pressed={failed}
       aria-label={`${o?.label} ${failed ? "breaks" : "is OK with"} “${b?.text}”. Click to toggle.`}
       className={`rounded-md border px-2 py-0.5 text-xs font-medium transition ${
-        failed ? "border-coral/40 bg-coral-soft text-coral" : "border-ink/15 bg-white text-ink/60 hover:border-ink/30"
+        failed ? "border-coral/40 bg-coral-soft text-coral" : "border-ink/15 bg-white text-ink/80 hover:border-ink/30"
       }`}
       onClick={() =>
         update({ fails: { ...d.fails, [optionId]: { ...d.fails[optionId], [dealbreakerId]: !failed } } })

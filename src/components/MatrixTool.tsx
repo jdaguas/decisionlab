@@ -77,7 +77,7 @@ function PresetPicker({ onPick, onCancel }: { onPick: (p: MatrixPreset) => void;
             className="rounded-md border border-ink/15 bg-white p-3 text-left transition hover:border-grape hover:bg-grape-soft/40"
           >
             <span className="block font-medium">{p.id === "blank" ? "Your own axes" : p.name}</span>
-            <span className="text-xs text-ink/50">
+            <span className="text-xs text-ink/70">
               {p.id === "blank" ? "Name everything yourself" : `${p.x[1]} · ${p.y[1]}`}
             </span>
           </button>
@@ -189,7 +189,7 @@ export function MatrixTool({ d, update }: Props) {
         aria-label={`${o.label}. ${pos ? quadrantOf(m, pos) : "Not placed"}. Drag, or use arrow keys to move.`}
         className={`flex touch-none items-center gap-1.5 whitespace-nowrap rounded-md border border-ink/15 bg-white px-2.5 py-1 text-sm font-medium shadow-sm select-none ${
           floating ? "cursor-grabbing ring-2 ring-grape/30" : "cursor-grab hover:border-ink/40"
-        } ${out ? "text-ink/40 line-through" : ""}`}
+        } ${out ? "text-ink/60 line-through" : ""}`}
         style={pos ? { position: "absolute", left: `${pos.x * 100}%`, top: `${(1 - pos.y) * 100}%`, transform: "translate(-50%, -50%)", zIndex: floating ? 20 : 10 } : undefined}
       >
         {o.image || o.imageId ? (
@@ -239,7 +239,7 @@ export function MatrixTool({ d, update }: Props) {
       <div className="card">
         {unplaced.length > 0 && (
           <div className="mb-4 border-b border-ink/10 pb-3">
-            <p className="mb-2 text-xs text-ink/50">Drag onto the grid:</p>
+            <p className="mb-2 text-xs text-ink/70">Drag onto the grid:</p>
             <div className="flex flex-wrap gap-2">
               {unplaced.map((o) => (drag?.id === o.id ? null : chip(o.id)))}
             </div>
@@ -248,7 +248,7 @@ export function MatrixTool({ d, update }: Props) {
 
         <div className="mx-auto grid max-w-md grid-cols-[auto_1fr] gap-2 select-none">
           {/* y axis */}
-          <div className="flex flex-col items-center justify-between py-1 text-[11px] font-medium text-ink/50">
+          <div className="flex flex-col items-center justify-between py-1 text-[11px] font-medium text-ink/70">
             <span className="[writing-mode:vertical-rl] rotate-180">
               <Editable value={m.y[1]} label="Top of vertical axis" onSave={(v) => patchActive({ y: [m.y[0], v] })} /> ↑
             </span>
@@ -265,7 +265,7 @@ export function MatrixTool({ d, update }: Props) {
                 ["br", ""],
               ] as const).map(([k, cls]) => (
                 <div key={k} className={`border-ink/10 p-2 ${cls}`}>
-                  <span className={`text-xs font-semibold ${k === "tr" ? "text-mint" : "text-ink/35"}`}>
+                  <span className={`text-xs font-semibold ${k === "tr" ? "text-mint" : "text-ink/55"}`}>
                     <Editable
                       value={m.q[k]}
                       label={`${{ tr: "Top-right", tl: "Top-left", br: "Bottom-right", bl: "Bottom-left" }[k]} quadrant`}
@@ -278,7 +278,7 @@ export function MatrixTool({ d, update }: Props) {
               {placed.map((o) => (drag?.id === o.id ? null : chip(o.id, m.pos[o.id])))}
               {drag && chip(drag.id, drag.pos, true)}
             </div>
-            <div className="mt-1 flex justify-between text-[11px] font-medium text-ink/50">
+            <div className="mt-1 flex justify-between text-[11px] font-medium text-ink/70">
               <Editable value={m.x[0]} label="Left of horizontal axis" onSave={(v) => patchActive({ x: [v, m.x[1]] })} />
               <span>
                 <Editable value={m.x[1]} label="Right of horizontal axis" onSave={(v) => patchActive({ x: [m.x[0], v] })} /> →
@@ -314,7 +314,7 @@ export function MatrixTool({ d, update }: Props) {
           <h3 className="mb-2 font-display font-bold">Across all your grids</h3>
           <table className="w-full min-w-[480px] text-sm">
             <thead>
-              <tr className="text-left text-xs text-ink/50">
+              <tr className="text-left text-xs text-ink/70">
                 <th className="pb-2 font-medium">Option</th>
                 {d.matrices.map((x) => (
                   <th key={x.id} className="px-2 pb-2 font-medium">{matrixName(x)}</th>
@@ -327,15 +327,15 @@ export function MatrixTool({ d, update }: Props) {
                 const st = matrixStanding(d, o.id);
                 return (
                   <tr key={o.id} className={`border-t border-ink/5 ${best === o.id ? "bg-grape-soft/40" : ""}`}>
-                    <td className={`py-1.5 pr-2 font-medium ${isRuledOut(d, o.id) ? "text-ink/40 line-through" : ""}`}>
+                    <td className={`py-1.5 pr-2 font-medium ${isRuledOut(d, o.id) ? "text-ink/60 line-through" : ""}`}>
                       <span className="flex items-center gap-2">
                         <span className={`h-2.5 w-2.5 rounded-full ${colorOf(o.id)}`} />
                         {o.label}
                       </span>
                     </td>
                     {d.matrices.map((x) => (
-                      <td key={x.id} className={`px-2 py-1.5 ${x.pos[o.id] && x.pos[o.id].x >= 0.5 && x.pos[o.id].y >= 0.5 ? "font-medium text-mint" : "text-ink/60"}`}>
-                        {x.pos[o.id] ? quadrantOf(x, x.pos[o.id]) : <span className="text-ink/30">not placed</span>}
+                      <td key={x.id} className={`px-2 py-1.5 ${x.pos[o.id] && x.pos[o.id].x >= 0.5 && x.pos[o.id].y >= 0.5 ? "font-medium text-mint" : "text-ink/80"}`}>
+                        {x.pos[o.id] ? quadrantOf(x, x.pos[o.id]) : <span className="text-ink/45">not placed</span>}
                       </td>
                     ))}
                     <td className="py-1.5 text-right font-mono text-xs">
@@ -347,7 +347,7 @@ export function MatrixTool({ d, update }: Props) {
               })}
             </tbody>
           </table>
-          <p className="mt-2 text-xs text-ink/50">Overall = how close each option sits to the top-right corner, averaged across grids.</p>
+          <p className="mt-2 text-xs text-ink/70">Overall = how close each option sits to the top-right corner, averaged across grids.</p>
         </div>
       ) : (
         placed.length > 0 && (
@@ -358,15 +358,15 @@ export function MatrixTool({ d, update }: Props) {
                 .sort((a, b) => m.pos[b.id].x + m.pos[b.id].y - (m.pos[a.id].x + m.pos[a.id].y))
                 .map((o) => (
                   <li key={o.id} className="flex items-center justify-between gap-2">
-                    <span className={`flex items-center gap-2 ${isRuledOut(d, o.id) ? "text-ink/40 line-through" : ""}`}>
+                    <span className={`flex items-center gap-2 ${isRuledOut(d, o.id) ? "text-ink/60 line-through" : ""}`}>
                       <span className={`h-2.5 w-2.5 rounded-full ${colorOf(o.id)}`} />
                       {o.label}
                     </span>
-                    <span className="text-ink/60">{quadrantOf(m, m.pos[o.id])}</span>
+                    <span className="text-ink/80">{quadrantOf(m, m.pos[o.id])}</span>
                   </li>
                 ))}
             </ul>
-            <p className="text-xs text-ink/50">Want another angle? Add a second grid with <strong>+ New 2×2</strong>.</p>
+            <p className="text-xs text-ink/70">Want another angle? Add a second grid with <strong>+ New 2×2</strong>.</p>
           </div>
         )
       )}
