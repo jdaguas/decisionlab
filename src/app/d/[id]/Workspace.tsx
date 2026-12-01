@@ -235,11 +235,21 @@ export default function Workspace() {
     <div className="space-y-6">
       <div>
         <Link href="/" className="btn-ghost -ml-2 mb-2 bg-paper/90">← All dilemmas</Link>
-        <h1 className="font-display text-3xl font-semibold tracking-tight"><span className="on-paper">{d.question}</span></h1>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display text-3xl font-semibold tracking-tight"><span className="on-paper">{d.question}</span></h1>
+          {/* Skip past the options card straight to the tools. */}
+          <button
+            className="btn-primary whitespace-nowrap"
+            onClick={() => document.getElementById("tools")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+          >
+            {d.chooseHow && enoughOptions ? "Next: how to decide ↓" : "Next: the tools ↓"}
+          </button>
+        </div>
       </div>
 
       <DilemmaDetails d={d} update={update} />
 
+      <div id="tools" className="scroll-mt-24 space-y-6">
       {d.chooseHow && enoughOptions ? (
         <ChooseHow d={d} update={update} />
       ) : (
@@ -284,6 +294,7 @@ export default function Workspace() {
       <Decide key={d.outcome?.decidedAt ?? "none"} d={d} update={update} poll={poll.data} />
       </>
       )}
+      </div>
     </div>
   );
 }
