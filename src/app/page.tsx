@@ -87,7 +87,7 @@ export default function Home() {
                   </span>
                   <span className="flex shrink-0 items-center gap-1.5">
                     <button
-                      className={`rounded-md border-[1.5px] px-2 py-1 text-xs font-semibold transition ${
+                      className={`inline-flex h-8 items-center rounded-md border-[1.5px] px-2.5 text-xs font-semibold transition ${
                         d.completedAt ? "border-ink/40 bg-white text-ink/80 hover:border-ink" : "border-ink bg-mint-soft text-ink shadow-[2px_2px_0_0_var(--color-ink)] hover:bg-mint hover:text-white"
                       }`}
                       onClick={() => {
@@ -100,7 +100,7 @@ export default function Home() {
                       {d.completedAt ? "↺ Reopen" : "✓ Mark complete"}
                     </button>
                     <button
-                      className="grid h-8 w-8 place-items-center rounded-md border-[1.5px] border-ink/40 bg-white text-base transition hover:border-coral hover:bg-coral-soft"
+                      className="grid h-8 w-8 place-items-center rounded-md border-[1.5px] border-ink bg-white text-sm shadow-[2px_2px_0_0_var(--color-ink)] transition hover:bg-coral-soft"
                       aria-label={`Delete “${d.question}”`}
                       title="Delete"
                       onClick={() => {
