@@ -48,7 +48,7 @@ export default function Home() {
 
       {dilemmas && dilemmas.length > 0 && (
       <section>
-        <h2 className="mb-1 font-display text-xl font-bold"><span className="on-paper">🧫 Your experiments</span></h2>
+        <h2 className="mb-2 font-display text-3xl font-extrabold tracking-tight sm:text-4xl"><span className="on-paper">🧫 Your experiments</span></h2>
         <p className="note mb-3 text-sm">Saved in this browser.</p>
         {(
           <ul className="grid gap-4 sm:grid-cols-2">
