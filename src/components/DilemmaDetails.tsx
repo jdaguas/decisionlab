@@ -177,8 +177,8 @@ function OptionCard({ d, update, optionId, onRemove }: Props & { optionId: strin
 
   return (
     <li
-      className={`group relative flex min-h-28 flex-col justify-between gap-3 rounded-lg border bg-white p-4 transition ${
-        dragOver ? "border-grape ring-2 ring-grape/20" : broken.length ? "border-coral/40" : "border-ink/10 hover:border-ink/25"
+      className={`group relative flex min-h-28 flex-col justify-between gap-3 rounded-lg border bg-white p-4 shadow-sm transition ${
+        dragOver ? "border-grape ring-2 ring-grape/20" : broken.length ? "border-coral/40" : "border-white hover:border-grape/30 hover:shadow-md"
       }`}
       onDragOver={(e) => {
         if (!isUsefulDrag(e.dataTransfer)) return;
@@ -318,7 +318,7 @@ export function DilemmaDetails({ d, update }: Props) {
     d.matrices.some((m) => m.pos[optionId]) || !!d.tree[optionId]?.length;
 
   return (
-    <div className="card space-y-5 p-4">
+    <div className="space-y-6 rounded-xl border border-grape/15 bg-grape-soft/60 p-4">
       <div
         className={`relative -m-2 rounded-lg p-2 transition ${dropping ? "bg-grape-soft/40 outline-2 outline-dashed outline-grape" : ""}`}
         onDragOver={(e) => {
@@ -340,7 +340,7 @@ export function DilemmaDetails({ d, update }: Props) {
             Drop photos or links to add options
           </div>
         )}
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/50">
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-grape/80">
           Options <span className="font-normal normal-case tracking-normal text-ink/35">· drag in photos or links</span>
         </h2>
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -358,7 +358,7 @@ export function DilemmaDetails({ d, update }: Props) {
             />
           ))}
           {d.options.length < 6 && (
-            <li className="flex min-h-28 flex-col justify-center gap-2 rounded-lg border border-dashed border-ink/20 p-4">
+            <li className="flex min-h-28 flex-col justify-center gap-2 rounded-lg border border-dashed border-grape/30 bg-white/50 p-4">
               <span className="text-sm text-ink/50">
                 {d.options.length === 0 ? "No options yet. You're gathering opinions." : d.options.length === 1 ? "Add one more to compare." : "Another option?"}
               </span>
@@ -397,7 +397,7 @@ export function DilemmaDetails({ d, update }: Props) {
       </div>
 
       <div>
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink/50">Dealbreakers</h2>
+        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-grape/80">Dealbreakers</h2>
         <div className="flex flex-wrap items-center gap-2">
           {d.dealbreakers.map((b) => (
             <span key={b.id} className="chip gap-1 border-coral/30 bg-coral-soft/50 pr-1">
