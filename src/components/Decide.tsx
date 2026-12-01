@@ -5,6 +5,7 @@ import { isRuledOut, labelOf, matrixLeader, prosConsLeader, treeLeader, weighted
 import { juryLeader } from "@/lib/usePoll";
 import type { Dilemma, PollResults } from "@/lib/types";
 import { OptionImage } from "./OptionImage";
+import { AiTakeaway } from "./AiTakeaway";
 
 function Signal({ name, value, hint }: { name: string; value: string | null; hint: string }) {
   return (
@@ -58,6 +59,8 @@ export function Decide({ d, update, poll }: { d: Dilemma; update: (p: Partial<Di
           </p>
         )}
       </div>
+
+      <AiTakeaway d={d} update={update} poll={poll} />
 
       {!editing && d.outcome ? (
         <div className="rounded-md border border-mint/40 bg-mint-soft p-4">

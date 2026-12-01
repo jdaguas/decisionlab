@@ -6,6 +6,10 @@ import { saveDilemma, uid } from "@/lib/storage";
 import type { Dilemma } from "@/lib/types";
 import { parseOptionText } from "@/lib/links";
 import { nextPhotoLabel, PhotoPicker } from "./DilemmaDetails";
+
+const MAX_OPTIONS = 6;
+/** One option box in the wizard: a name (or pasted link) and/or a photo. */
+type Slot = { key: string; text: string; image?: string };
 import { isUsefulDrag, readTransfer, type Dropped } from "@/lib/drop";
 
 const EXAMPLES = [
@@ -133,6 +137,99 @@ function ChipInput({
   );
 }
 
+/** Photo icon with a plus: "add a photo here", without any words. */
+function AddPhotoIcon({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <rect x="3" y="7" width="20" height="17" rx="2.5" />
+      <circle cx="9.5" cy="13" r="2" />
+      <path d="m3.5 22 6-6 4 4 3-3 6.5 6.5" />
+      <path d="M26 3v8M22 7h8" />
+    </svg>
+  );
+}
+
+function OptionSlot({
+  index, slot, canRemove, onChange, onRemove, onEnter, onPastePhotos,
+}: {
+  index: number;
+  slot: Slot;
+  canRemove: boolean;
+  onChange: (patch: Partial<Slot>) => void;
+  onRemove: () => void;
+  onEnter: () => void;
+  onPastePhotos: (items: Dropped[]) => void;
+}) {
+  const parsed = slot.text.trim() ? parseOptionText(slot.text) : null;
+  const name = `option ${index + 1}`;
+  return (
+    <li className="relative flex items-center gap-3 rounded-lg border border-ink/10 bg-white p-2.5 transition focus-within:border-grape/50 sm:flex-col sm:items-stretch sm:p-3">
+      <div className="relative shrink-0">
+        <PhotoPicker
+          label={slot.image ? `Change photo for ${name}` : `Add a photo to ${name}`}
+          onPhotos={([img]) => onChange({ image: img })}
+          className="group block"
+        >
+          {slot.image ? (
+            // eslint-disable-next-line @next/next/no-img-element -- local data: URL preview
+            <img src={slot.image} alt="" className="h-16 w-16 rounded-md object-cover sm:aspect-[4/3] sm:h-auto sm:w-full" />
+          ) : (
+            <span className="grid h-16 w-16 place-items-center rounded-md border-2 border-dashed border-ink/15 bg-paper text-ink/35 transition group-hover:border-grape group-hover:bg-grape-soft/40 group-hover:text-grape sm:aspect-[4/3] sm:h-auto sm:w-full">
+              <AddPhotoIcon className="h-7 w-7 sm:h-9 sm:w-9" />
+            </span>
+          )}
+        </PhotoPicker>
+        {slot.image && (
+          <button
+            className="absolute right-1 bottom-1 rounded bg-white/90 px-1.5 text-xs font-medium text-ink/70 shadow-sm hover:text-coral"
+            aria-label={`Remove photo from ${name}`}
+            onClick={() => onChange({ image: undefined })}
+          >
+            ✕
+          </button>
+        )}
+      </div>
+      <div className="min-w-0 flex-1">
+        <input
+          data-slot={index}
+          autoFocus={index === 0}
+          aria-label={`Option ${index + 1} name`}
+          className="input font-medium"
+          maxLength={600}
+          placeholder={slot.image ? "Name it (optional)" : `Option ${index + 1}`}
+          value={slot.text}
+          onChange={(e) => onChange({ text: e.target.value })}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              onEnter();
+            }
+          }}
+          onPaste={async (e) => {
+            if (![...e.clipboardData.files].some((f) => f.type.startsWith("image/"))) return;
+            e.preventDefault();
+            onPastePhotos(await readTransfer(e.clipboardData));
+          }}
+        />
+        {parsed?.url && (
+          <p className="mt-1 truncate text-xs font-medium text-grape" title={parsed.url}>
+            🔗 Link saved{parsed.label ? ` · “${parsed.label}”` : ""}
+          </p>
+        )}
+      </div>
+      {canRemove && (
+        <button
+          className="absolute -top-2 -right-2 z-10 grid h-6 w-6 place-items-center rounded-full border border-ink/15 bg-white text-xs text-ink/50 shadow-sm hover:border-coral hover:text-coral"
+          aria-label={`Remove ${name}`}
+          onClick={onRemove}
+        >
+          ✕
+        </button>
+      )}
+    </li>
+  );
+}
+
 /** "Should I…?" / "Is it…?" questions get Yes / No suggested. */
 function isYesNo(q: string) {
   return /^(should|is|are|do|does|did|can|could|would|will|am)\b/i.test(q.trim());
@@ -142,52 +239,54 @@ export function NewDilemmaWizard() {
   const router = useRouter();
   const [step, setStep] = useState(0);
   const [question, setQuestion] = useState("");
-  const [options, setOptions] = useState<string[]>([]);
+  const [slots, setSlots] = useState<Slot[]>(() => ["s0", "s1", "s2"].map((key) => ({ key, text: "" })));
   const [dealbreakers, setDealbreakers] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
 
-  const [optDraft, setOptDraft] = useState("");
   const [dbDraft, setDbDraft] = useState("");
-  const [photos, setPhotos] = useState<Record<string, string>>({});
   const [dropping, setDropping] = useState(false);
 
-  /** Dropped/pasted photos, links, or text become option cards (6 max). */
+  /** Dropped/pasted photos, links, or text fill the empty boxes first, then add new ones (6 max). */
   const addItems = (items: Dropped[]) => {
-    const next = [...options];
-    const nextPhotos: Record<string, string> = {};
-    for (const it of items) {
-      if (next.length >= 6) break;
-      if (it.kind === "photo") {
-        const label = nextPhotoLabel(next.map((t) => parseOptionText(t).label));
-        // Keep a page link with the photo by storing "Label https://…", which is parsed on create.
-        const raw = it.url ? `${label} ${it.url}` : label;
-        next.push(raw);
-        nextPhotos[raw] = it.image;
-      } else {
-        const t = it.text.trim().slice(0, 600);
-        const label = parseOptionText(t).label.toLowerCase();
-        if (t && !next.some((x) => parseOptionText(x).label.toLowerCase() === label)) next.push(t);
+    setSlots((cur) => {
+      const out = [...cur];
+      for (const it of items) {
+        const fill: Partial<Slot> =
+          it.kind === "photo" ? { image: it.image, ...(it.url ? { text: it.url } : {}) } : { text: it.text.trim().slice(0, 600) };
+        if (it.kind !== "photo" && !fill.text) continue;
+        const empty = out.findIndex((x) => !x.text.trim() && !x.image);
+        if (empty >= 0) out[empty] = { ...out[empty], ...fill };
+        else if (out.length < MAX_OPTIONS) out.push({ key: uid(), text: "", ...fill });
       }
-    }
-    setOptions(next);
-    setPhotos((p) => ({ ...p, ...nextPhotos }));
+      return out;
+    });
   };
 
-  // Whatever is still typed in the box counts too, so clicking Next never loses it.
-  const withDraft = (items: string[], draft: string, max: number) => {
-    const t = draft.trim();
-    return t && items.length < max && !items.some((x) => x.toLowerCase() === t.toLowerCase()) ? [...items, t] : items;
-  };
-  const filledOptions = withDraft(options, optDraft, 6);
-  const filledDb = withDraft(dealbreakers, dbDraft, 6);
+  const filled = slots.filter((s) => s.text.trim() || s.image);
+  const filledDb = (() => {
+    // Whatever is still typed in the box counts too, so clicking Next never loses it.
+    const t = dbDraft.trim();
+    return t && dealbreakers.length < 6 && !dealbreakers.some((x) => x.toLowerCase() === t.toLowerCase()) ? [...dealbreakers, t] : dealbreakers;
+  })();
+
+  /** Boxes → options. A photo with no name gets "Option A", "Option B"… */
+  function toOptions() {
+    const taken: string[] = [];
+    return filled.map((s) => {
+      const parsed = s.text.trim() ? parseOptionText(s.text) : { label: "" };
+      const label = parsed.label || nextPhotoLabel(taken);
+      taken.push(label);
+      return { id: uid(), ...parsed, label, ...(s.image ? { image: s.image } : {}) };
+    });
+  }
 
   function next() {
     setError(null);
     if (step === 0 && !question.trim()) return setError("Write down your dilemma first.");
     if (step === 1) {
-      setOptions(filledOptions);
-      setOptDraft("");
-      if (filledOptions.length === 1) return setError("Add a second option, or remove it to just gather opinions.");
+      if (filled.length === 1) return setError("Add a second option, or clear this one to just gather opinions from friends.");
+      const labels = toOptions().map((o) => o.label.toLowerCase());
+      if (new Set(labels).size < labels.length) return setError("Two of your options have the same name.");
     }
     if (step < 2) setStep(step + 1);
     else create();
@@ -198,7 +297,7 @@ export function NewDilemmaWizard() {
     const d: Dilemma = {
       id: uid(),
       question: question.trim(),
-      options: filledOptions.map((t) => ({ id: uid(), ...parseOptionText(t), ...(photos[t] ? { image: photos[t] } : {}) })),
+      options: toOptions(),
       dealbreakers: filledDb.map((text) => ({ id: uid(), text })),
       fails: {},
       factors: [],
@@ -207,7 +306,9 @@ export function NewDilemmaWizard() {
       matrices: [],
       tree: {},
       // No options yet? Start where you can actually do something: asking friends.
-      tool: filledOptions.length ? "proscons" : "jury",
+      // Otherwise, ask first whether to decide yourself or ask friends.
+      tool: filled.length ? "proscons" : "jury",
+      ...(filled.length ? { chooseHow: true } : {}),
       createdAt: now,
       updatedAt: now,
     };
@@ -217,7 +318,7 @@ export function NewDilemmaWizard() {
 
   return (
     <div className="card space-y-5">
-      <ol className="flex items-center gap-2 text-xs font-medium text-ink/50">
+      <ol className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink/50">
         {STEPS.map((s, i) => (
           <li key={s} className="flex items-center gap-2">
             <button
@@ -229,9 +330,9 @@ export function NewDilemmaWizard() {
                 {i < step ? "✓" : i + 1}
               </span>
               {s}
-              {i > 0 && <span className="font-normal text-ink/40">(optional)</span>}
+              {i > 0 && <span className="hidden font-normal text-ink/40 sm:inline">(optional)</span>}
             </button>
-            {i < STEPS.length - 1 && <span className="h-px w-6 bg-ink/15" />}
+            {i < STEPS.length - 1 && <span className="h-px w-4 bg-ink/15 sm:w-6" />}
           </li>
         ))}
       </ol>
@@ -265,7 +366,7 @@ export function NewDilemmaWizard() {
 
       {step === 1 && (
         <div
-          className={`relative -m-2 space-y-3 rounded-lg p-2 transition ${dropping ? "bg-grape-soft/40 outline-2 outline-dashed outline-grape" : ""}`}
+          className={`relative -m-2 space-y-4 rounded-lg p-2 transition ${dropping ? "bg-grape-soft/40 outline-2 outline-dashed outline-grape" : ""}`}
           onDragOver={(e) => {
             if (!isUsefulDrag(e.dataTransfer)) return;
             e.preventDefault();
@@ -287,50 +388,51 @@ export function NewDilemmaWizard() {
           )}
           <div>
             <h2 className="font-display text-xl font-semibold">What are your options?</h2>
-            <p className="text-sm text-ink/60">
-              Type them, paste a link, or <strong>drag in photos or links</strong> from another tab. Don&apos;t have
-              any yet? Skip this. Your friends can suggest some, and you can add them later.
-            </p>
+            <p className="text-sm text-ink/60">Give each one a name, a photo, or both. Blank boxes are skipped.</p>
           </div>
-          <ChipInput
-            items={options}
-            setItems={setOptions}
-            draft={optDraft}
-            setDraft={setOptDraft}
-            max={6}
-            maxLength={600}
-            label="Option"
-            cards
-            images={photos}
-            onPasteItems={addItems}
-            extra={
-              <PhotoPicker
-                multiple
-                label="Add photos as options"
-                className="inline-flex text-sm font-medium text-grape hover:underline"
-                onPhotos={(dataUrls) => {
-                  const room = 6 - options.length;
-                  const taken = [...options];
-                  const next: Record<string, string> = {};
-                  for (const img of dataUrls.slice(0, room)) {
-                    const l = nextPhotoLabel(taken);
-                    taken.push(l);
-                    next[l] = img;
-                  }
-                  setOptions(taken);
-                  setPhotos((p) => ({ ...p, ...next }));
+          {isYesNo(question) && slots.every((s) => !s.text.trim() && !s.image) && (
+            <button
+              className="chip border-dashed bg-white text-xs text-ink/70 hover:bg-grape-soft hover:text-ink"
+              onClick={() => setSlots([{ key: uid(), text: "Yes" }, { key: uid(), text: "No" }])}
+            >
+              + Just Yes / No
+            </button>
+          )}
+          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {slots.map((s, i) => (
+              <OptionSlot
+                key={s.key}
+                index={i}
+                slot={s}
+                canRemove={slots.length > 2}
+                onChange={(patch) => setSlots((cur) => cur.map((x) => (x.key === s.key ? { ...x, ...patch } : x)))}
+                onRemove={() => setSlots((cur) => cur.filter((x) => x.key !== s.key))}
+                onEnter={() => {
+                  const nextInput = document.querySelector<HTMLInputElement>(`[data-slot="${i + 1}"]`);
+                  if (nextInput) nextInput.focus();
+                  else next();
                 }}
-              >
-                📷 Choosing between things you can see, like outfits? Add photos as options
-              </PhotoPicker>
-            }
-            display={(v) => {
-              const p = parseOptionText(v);
-              return p.url ? `${p.label} 🔗` : p.label;
-            }}
-            placeholder={options.length ? "Another option, or paste a link…" : "Type an option or paste a link (Zillow, a menu…), then press Enter"}
-            suggestions={isYesNo(question) ? ["Yes", "No"] : []}
-          />
+                onPastePhotos={addItems}
+              />
+            ))}
+            {slots.length < MAX_OPTIONS && (
+              <li>
+                <button
+                  className="flex h-full min-h-16 w-full items-center justify-center gap-2 rounded-lg border-2 border-dashed border-ink/15 p-3 text-sm font-medium text-ink/50 transition hover:border-grape hover:bg-grape-soft/40 hover:text-grape"
+                  onClick={() => {
+                    setSlots((cur) => [...cur, { key: uid(), text: "" }]);
+                    setTimeout(() => document.querySelector<HTMLInputElement>(`[data-slot="${slots.length}"]`)?.focus());
+                  }}
+                >
+                  <span className="text-xl leading-none">+</span> Add an option
+                </button>
+              </li>
+            )}
+          </ul>
+          <p className="text-xs text-ink/50">
+            Tip: paste a link (Zillow, a menu…) into a box and we&apos;ll keep it with that option. Don&apos;t have options
+            yet? Leave them blank and your friends can suggest some.
+          </p>
         </div>
       )}
 
@@ -360,14 +462,14 @@ export function NewDilemmaWizard() {
 
       <div className="flex items-center justify-between border-t border-ink/10 pt-4">
         {step > 0 ? (
-          <button className="btn-ghost" onClick={() => { setError(null); setStep(step - 1); }}>← Back</button>
+          <button className="btn-ghost whitespace-nowrap" onClick={() => { setError(null); setStep(step - 1); }}>← Back</button>
         ) : <span />}
         <div className="flex items-center gap-2">
-          {step === 1 && !filledOptions.length && (
-            <span className="text-xs text-ink/50">No options: you&apos;ll gather opinions first</span>
+          {step === 1 && !filled.length && (
+            <span className="hidden text-xs text-ink/50 sm:inline">No options: you&apos;ll gather opinions first</span>
           )}
-          <button className="btn-primary" onClick={next}>
-            {step === 2 ? "Open the lab →" : step === 1 && !filledOptions.length ? "Skip →" : "Next →"}
+          <button className="btn-primary whitespace-nowrap" onClick={next}>
+            {step === 2 ? "Open the lab →" : step === 1 && !filled.length ? "Skip →" : "Next →"}
           </button>
         </div>
       </div>

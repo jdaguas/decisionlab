@@ -74,8 +74,12 @@ export type Dilemma = {
   /** tree[optionId] = that option's branches */
   tree: Record<string, TreeNode[]>;
   tool: Tool;
+  /** True for a new dilemma until you pick "decide myself" or "ask friends". */
+  chooseHow?: boolean;
   poll?: { token: string; ownerKey?: string; shareDealbreakers?: boolean; createdAt: string };
   outcome?: { optionId: string; note: string; decidedAt: string };
+  /** Last AI takeaway; `sig` fingerprints the inputs it was written from. */
+  takeaway?: { headline: string; why: string[]; tension: string; question: string; enoughData: boolean; sig: string; at: string };
   createdAt: string;
   updatedAt: string;
 };

@@ -14,10 +14,11 @@ import { DilemmaDetails } from "@/components/DilemmaDetails";
 import { uploadMissingImages } from "@/lib/image";
 import { MatrixTool } from "@/components/MatrixTool";
 import { TreeTool } from "@/components/TreeTool";
+import { ToolExample } from "@/components/ToolExamples";
 
 const GROUPS: { name: string; tools: { id: Tool; label: string }[] }[] = [
   {
-    name: "Think it through",
+    name: "Decide myself",
     tools: [
       { id: "proscons", label: "Pros & Cons" },
       { id: "weighted", label: "Weighted" },
@@ -25,7 +26,7 @@ const GROUPS: { name: string; tools: { id: Tool; label: string }[] }[] = [
       { id: "tree", label: "Decision Tree" },
     ],
   },
-  { name: "Ask others", tools: [{ id: "jury", label: "Peer Review" }] },
+  { name: "Ask friends", tools: [{ id: "jury", label: "Peer Review" }] },
 ];
 
 /**
@@ -92,6 +93,83 @@ function useJurySync(
   return pending ?? note;
 }
 
+const SELF_TOOLS: { id: Tool; icon: string; label: string; what: string; best: string }[] = [
+  { id: "proscons", icon: "👍", label: "Pros & Cons", what: "List the good and bad of each option.", best: "Quick gut check. Good place to start." },
+  { id: "weighted", icon: "⚖️", label: "Weighted", what: "Pick what matters, then score each option on it.", best: "Big choices with lots of factors." },
+  { id: "matrix", icon: "🎯", label: "2×2 Matrix", what: "Drag options onto a grid, like cost vs. fun.", best: "Trade-offs between two things." },
+  { id: "tree", icon: "🌳", label: "Decision Tree", what: "Follow each option to where it could lead.", best: "Choices with “what if” outcomes." },
+];
+
+/** First stop after creating a dilemma: decide alone, or straight to friends. */
+function ChooseHow({ d, update }: { d: Dilemma; update: (p: Partial<Dilemma>) => void }) {
+  const [self, setSelf] = useState(false);
+  const pick = (tool: Tool) => update({ chooseHow: false, tool });
+
+  if (self) {
+    return (
+      <section className="card space-y-4">
+        <div>
+          <button className="btn-ghost -ml-2 mb-1" onClick={() => setSelf(false)}>← Back</button>
+          <h2 className="font-display text-xl font-semibold">Pick a way to think it through</h2>
+          <p className="text-sm text-ink/60">
+            Not sure? Start with Pros &amp; Cons. <span className="hidden sm:inline">Hover over a tool to see an example. </span>
+            You can switch tools anytime, and your work is kept.
+          </p>
+        </div>
+        <div className="grid items-start gap-3 sm:grid-cols-2">
+          {SELF_TOOLS.map((t, i) => (
+            <button
+              key={t.id}
+              onClick={() => pick(t.id)}
+              className={`group rounded-lg border p-4 text-left transition hover:border-grape hover:bg-grape-soft/30 ${i === 0 ? "border-grape/40" : "border-ink/10"}`}
+            >
+              <div className="flex items-center gap-2">
+                <span className="text-xl" aria-hidden>{t.icon}</span>
+                <span className="font-display text-lg font-semibold">{t.label}</span>
+                {i === 0 && <span className="chip border-grape/30 bg-grape-soft text-xs text-grape">Start here</span>}
+              </div>
+              <span className="mt-1 block text-sm text-ink/80">{t.what}</span>
+              <span className="mt-0.5 block text-xs text-ink/50">Best for: {t.best}</span>
+              {/* Example: always shown on phones (no hover), expands on hover/focus on bigger screens. */}
+              <span className="grid grid-rows-[1fr] transition-[grid-template-rows] duration-300 ease-out sm:grid-rows-[0fr] sm:group-hover:grid-rows-[1fr] sm:group-focus-visible:grid-rows-[1fr]">
+                <span className="overflow-hidden">
+                  <span className="block pt-3">
+                    <ToolExample tool={t.id} />
+                    <span className="mt-2 block text-sm font-semibold text-grape">Use {t.label} →</span>
+                  </span>
+                </span>
+              </span>
+            </button>
+          ))}
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className="space-y-3">
+      <div>
+        <h2 className="font-display text-xl font-semibold">How do you want to decide?</h2>
+        <p className="text-sm text-ink/60">You can always do both. Start one way and switch whenever.</p>
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <button onClick={() => setSelf(true)} className="card group text-left transition hover:border-grape hover:bg-grape-soft/20">
+          <span className="text-3xl" aria-hidden>🧠</span>
+          <h3 className="mt-2 font-display text-lg font-semibold">Decide myself</h3>
+          <p className="mt-1 text-sm text-ink/70">Weigh your {d.options.length} options with a simple tool like pros &amp; cons. Takes a few minutes.</p>
+          <span className="mt-3 inline-block text-sm font-semibold text-grape group-hover:underline">Choose a tool →</span>
+        </button>
+        <button onClick={() => pick("jury")} className="card group text-left transition hover:border-grape hover:bg-grape-soft/20">
+          <span className="text-3xl" aria-hidden>💬</span>
+          <h3 className="mt-2 font-display text-lg font-semibold">Ask my friends</h3>
+          <p className="mt-1 text-sm text-ink/70">Get a link to text your friends. They vote on their phones, no account needed.</p>
+          <span className="mt-3 inline-block text-sm font-semibold text-grape group-hover:underline">Get a share link →</span>
+        </button>
+      </div>
+    </section>
+  );
+}
+
 function NeedsOptions({ onJury }: { onJury: () => void }) {
   return (
     <div className="card space-y-3 text-center">
@@ -141,6 +219,16 @@ export default function Workspace() {
 
       <DilemmaDetails d={d} update={update} />
 
+      {d.chooseHow && enoughOptions ? (
+        <ChooseHow d={d} update={update} />
+      ) : (
+      <>
+      <div className="space-y-3">
+      <p className="text-sm font-medium text-ink/70">
+        {d.tool === "jury"
+          ? "Share a link and watch the votes come in. Want to weigh it yourself too? Pick a tool under “Decide myself”."
+          : "Fill in the tool below. Switch tools anytime. When you’re ready, make your call at the bottom."}
+      </p>
       <nav aria-label="Tools" className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-ink/10">
         {GROUPS.map((g) => (
           <div key={g.name}>
@@ -162,6 +250,7 @@ export default function Workspace() {
           </div>
         ))}
       </nav>
+      </div>
 
       {d.tool === "jury" ? (
         <Jury d={d} update={update} poll={poll} syncNote={syncNote} />
@@ -178,6 +267,8 @@ export default function Workspace() {
       )}
 
       <Decide key={d.outcome?.decidedAt ?? "none"} d={d} update={update} poll={poll.data} />
+      </>
+      )}
     </div>
   );
 }
