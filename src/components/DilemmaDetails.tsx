@@ -478,17 +478,29 @@ export function DealbreakerToggle({
   const b = d.dealbreakers.find((x) => x.id === dealbreakerId);
   const o = d.options.find((x) => x.id === optionId);
   return (
-    <button
-      aria-pressed={failed}
-      aria-label={`${o?.label} ${failed ? "breaks" : "is OK with"} “${b?.text}”. Click to toggle.`}
-      className={`rounded-md border px-2 py-0.5 text-xs font-medium transition ${
-        failed ? "border-coral/40 bg-coral-soft text-coral" : "border-ink/15 bg-white text-ink/80 hover:border-ink/30"
+    <label
+      className={`inline-flex cursor-pointer select-none items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 py-0.5 text-xs font-semibold transition ${
+        failed ? "bg-coral-soft text-coral" : "text-ink/75 hover:bg-ink/5"
       }`}
-      onClick={() =>
-        update({ fails: { ...d.fails, [optionId]: { ...d.fails[optionId], [dealbreakerId]: !failed } } })
-      }
     >
-      {failed ? "✗ Breaks it" : "✓ OK"}
-    </button>
+      <input
+        type="checkbox"
+        className="peer sr-only"
+        checked={failed}
+        aria-label={`${o?.label} breaks “${b?.text}”`}
+        onChange={() =>
+          update({ fails: { ...d.fails, [optionId]: { ...d.fails[optionId], [dealbreakerId]: !failed } } })
+        }
+      />
+      <span
+        aria-hidden
+        className={`grid h-4 w-4 place-items-center rounded-[4px] border-2 text-[10px] leading-none text-white peer-focus-visible:ring-2 peer-focus-visible:ring-grape/40 ${
+          failed ? "border-coral bg-coral" : "border-ink/50 bg-white"
+        }`}
+      >
+        {failed ? "✕" : ""}
+      </span>
+      Breaks it
+    </label>
   );
 }

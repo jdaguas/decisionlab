@@ -87,7 +87,7 @@ export function ProsCons({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
               ))}
               {d.dealbreakers.length > 0 && (
                 <div className="border-t border-ink/10 pt-3">
-                  <h4 className="mb-2 text-sm font-bold text-ink/85">🚫 Dealbreakers</h4>
+                  <h4 className="mb-2 text-sm font-bold text-ink/85">🚫 Dealbreakers <span className="font-normal text-ink/70">· check any it breaks</span></h4>
                   <ul className="space-y-1.5">
                     {d.dealbreakers.map((b) => (
                       <li key={b.id} className="flex items-center justify-between gap-2 text-sm">
