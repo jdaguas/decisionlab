@@ -119,6 +119,15 @@ export function MatrixTool({ d, update }: Props) {
     setPicking(false);
   };
 
+  // First visit: start with a ready-made grid so there's something to drag onto right away.
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (seeded.current || latest.current.length) return;
+    seeded.current = true;
+    addMatrix(MATRIX_PRESETS[0]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const toPos = (clientX: number, clientY: number): Pos => {
     const r = board.current!.getBoundingClientRect();
     return { x: clamp((clientX - r.left) / r.width), y: clamp(1 - (clientY - r.top) / r.height) };
@@ -150,9 +159,6 @@ export function MatrixTool({ d, update }: Props) {
           Place your options on a 2×2 grid to see how they stack up on two variables. You can make several grids to
           compare different pairs.
         </p>
-        <div className="card">
-          <PresetPicker onPick={addMatrix} />
-        </div>
       </div>
     );
   }
@@ -237,9 +243,28 @@ export function MatrixTool({ d, update }: Props) {
       )}
 
       <div className="card">
+        {placed.length === 0 && (
+          <p className="mb-3 text-xs text-ink/80">
+            Starting you off with <strong>{matrixName(m)}</strong>. Want different variables? Click any axis label to
+            rename it, or use <strong>+ New 2×2</strong>.
+          </p>
+        )}
         {unplaced.length > 0 && (
-          <div className="mb-4 border-b border-ink/10 pb-3">
-            <p className="mb-2 text-xs text-ink/70">Drag onto the grid:</p>
+          <div
+            className={`mb-4 pb-3 ${
+              placed.length === 0
+                ? "rounded-lg border-2 border-dashed border-ink/50 bg-sun/25 p-3"
+                : "border-b border-ink/10"
+            }`}
+          >
+            {placed.length === 0 ? (
+              <p className="mb-2 text-sm font-semibold">
+                <span className="mr-1.5 inline-grid h-5 w-5 place-items-center rounded-full border-2 border-ink bg-sun text-[11px]">1</span>
+                Start here: drag <em>{unplaced[0].label}</em> onto the grid. The top-right ★ corner is the best spot.
+              </p>
+            ) : (
+              <p className="mb-2 text-xs text-ink/70">Drag onto the grid:</p>
+            )}
             <div className="flex flex-wrap gap-2">
               {unplaced.map((o) => (drag?.id === o.id ? null : chip(o.id)))}
             </div>

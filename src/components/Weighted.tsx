@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import { isRuledOut, scoreFor, weightedSummary } from "@/lib/analysis";
 import { uid } from "@/lib/storage";
 import type { Criterion, Dilemma } from "@/lib/types";
@@ -7,6 +8,7 @@ import { DealbreakerToggle } from "./DilemmaDetails";
 import { OptionImage } from "./OptionImage";
 
 const SUGGESTIONS = ["Cost", "Time", "Fun", "Stress", "Long-term impact", "Time with friends"];
+const PLACEHOLDERS = ["e.g. Cost", "e.g. Fun", "e.g. Commute", "e.g. Stress", "e.g. Long-term impact"];
 const SCORE_HINT = ["", "awful", "meh", "okay", "good", "great"];
 
 export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemma>) => void }) {
@@ -15,8 +17,22 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
 
   const setCrit = (id: string, patch: Partial<Criterion>) =>
     update({ criteria: d.criteria.map((c) => (c.id === id ? { ...c, ...patch } : c)) });
-  const addCrit = (label = "") =>
-    update({ criteria: [...d.criteria, { id: uid(), label, weight: 3 }] });
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const addCrit = (label = "") => {
+    const id = uid();
+    if (!label) setFocusId(id);
+    update({ criteria: [...d.criteria, { id, label, weight: 3 }] });
+  };
+
+  // First visit: start with two blank rows, so the table is already in shape to fill in.
+  const seeded = useRef(false);
+  useEffect(() => {
+    if (seeded.current || d.criteria.length) return;
+    seeded.current = true;
+    update({ criteria: [{ id: uid(), label: "", weight: 3 }, { id: uid(), label: "", weight: 3 }] });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const started = d.criteria.some((c) => c.label.trim());
   const removeCrit = (id: string) => update({ criteria: d.criteria.filter((c) => c.id !== id) });
   const setScore = (optionId: string, criterionId: string, score: number) =>
     update({ scores: { ...d.scores, [optionId]: { ...d.scores[optionId], [criterionId]: score } } });
@@ -98,6 +114,17 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
           {hasDb && <p className="lab-label text-grape">Step 2 of 2 · What matters</p>}
           <h3 className="font-display text-lg font-bold">⚖️ What matters to you?</h3>
         </div>
+        {!started && d.criteria.length > 0 && (
+          <ol className="mb-3 flex flex-wrap items-center gap-x-2 gap-y-1.5 text-xs font-semibold">
+            {["Name what matters", "Set how much it matters (1–5)", "Rate each option"].map((t, i) => (
+              <li key={t} className="flex items-center gap-1.5">
+                {i > 0 && <span aria-hidden className="text-ink/50">→</span>}
+                <span className="grid h-5 w-5 place-items-center rounded-full border-2 border-ink bg-sun text-[11px]">{i + 1}</span>
+                {t}
+              </li>
+            ))}
+          </ol>
+        )}
         {d.criteria.length === 0 ? (
           <p className="text-ink/80">No criteria yet. Add one below or pick a suggestion.</p>
         ) : (
@@ -128,16 +155,19 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
               </tr>
             </thead>
             <tbody>
-              {d.criteria.map((c) => (
+              {d.criteria.map((c, idx) => (
                 <tr key={c.id} className="align-middle">
                   <td className="pr-2">
+                    {!started && idx === 0 && (
+                      <span className="lab-label mb-1 block text-[10px] text-grape">👉 Start here</span>
+                    )}
                     <input
-                      className="input py-1"
+                      className={`input py-1 ${!started && idx === 0 ? "border-ink bg-sun/20 shadow-[2px_2px_0_0_var(--color-grape)]" : ""}`}
                       value={c.label}
                       maxLength={60}
-                      placeholder="e.g. Cost"
+                      placeholder={PLACEHOLDERS[idx % PLACEHOLDERS.length]}
                       aria-label="Criterion name"
-                      autoFocus={!c.label}
+                      autoFocus={c.id === focusId}
                       onChange={(e) => setCrit(c.id, { label: e.target.value })}
                     />
                   </td>
