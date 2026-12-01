@@ -5,7 +5,7 @@
  *
  * Runs each test dilemma through the real prompt + model and checks the answer
  * with plain code (no AI judge), so results are repeatable. Each run makes
- * 6 API calls, roughly 1–3 cents total. Rerun after every prompt change.
+ * 6 API calls, well under 1 cent total. Rerun after every prompt change.
  */
 import { summarize } from "../src/lib/server/takeaway";
 import type { Digest, Takeaway } from "../src/lib/digestSchema";
@@ -57,7 +57,7 @@ const cases: Case[] = [
     name: "tools disagree",
     digest: base({ leaders: { prosCons: A, weighted: B, matrix: null, tree: null, friends: null }, prosCons: pc("Close to campus", "45 min commute"), weighted: weightedFor(B) }),
     checks: {
-      "flags the disagreement": (t) => /disagree|split|differ|mixed|but|while/i.test(t.headline + " " + t.tension),
+      "headline flags the split": (t) => /disagree|split|differ|mixed|divided|torn|conflict/i.test(t.headline),
       "has a tension": (t) => t.tension.trim().length > 0,
     },
   },
@@ -141,7 +141,7 @@ async function main() {
     console.log(`  "${t.headline}"`);
     for (const [name, v] of results) if (!v) console.log(`  ✗ ${name}`);
   }
-  const cost = (inTok * 4 + outTok * 20) / 1_000_000; // claude-opus-5-5: $4 in / $20 out per 1M tokens
+  const cost = (inTok * 0.4 + outTok * 1.6) / 1_000_000; // openai/gpt-4.1-mini on AI Gateway: $0.40 in / $1.60 out per 1M tokens
   console.log(`\n${passed}/${total} checks passed · ${inTok} in / ${outTok} out tokens · ~$${cost.toFixed(3)}`);
   process.exit(passed === total ? 0 : 1);
 }
