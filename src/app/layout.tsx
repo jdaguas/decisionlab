@@ -47,7 +47,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           </div>
           <div aria-hidden className="hazard h-1.5 border-t-2 border-ink" />
         </header>
-        <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8">{children}</main>
+        {/* Center column: a see-through cream sheet, so the circles still show faintly behind it. */}
+        <main className="mx-auto w-full max-w-5xl flex-1 bg-[rgba(255,246,222,0.6)] px-4 py-8 sm:border-x-[1.5px] sm:border-ink/15 sm:px-8">{children}</main>
         <footer className="mx-4 mb-6 mt-4 flex sm:mx-auto max-w-5xl items-center gap-2 rounded-2xl border-2 border-ink bg-white px-4 py-1.5 text-center text-xs text-ink/70 shadow-[3px_3px_0_0_var(--color-ink)]">
           <span aria-hidden className="grid h-7 w-7 shrink-0 place-items-center rounded-full border-[1.5px] border-ink bg-sun text-sm">🥼</span>
           DecisionLab helps you think. It doesn&apos;t know the right answer, and neither do your reviewers.
