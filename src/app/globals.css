@@ -15,10 +15,13 @@
   --color-sun: #ffcf4a;
 }
 
-body {
+body,
+.notebook-page {
   color: var(--color-ink);
-  /* Lab-notebook graph paper: fine 8px grid with a heavier line every 40px. */
+  /* Lab-notebook graph paper: fine 8px grid with a heavier line every 40px.
+     Fixed attachment keeps the page's grid lined up with the grid around it. */
   background-color: var(--color-paper);
+  background-attachment: fixed;
   background-image:
     linear-gradient(rgba(109, 74, 255, 0.09) 1px, transparent 1px),
     linear-gradient(90deg, rgba(109, 74, 255, 0.09) 1px, transparent 1px),
