@@ -19,9 +19,9 @@ import { ToolExample } from "@/components/ToolExamples";
 const GROUPS: { name: string; box: string; heading: string; active: string; tools: { id: Tool; icon: string; label: string }[] }[] = [
   {
     name: "Decide myself",
-    box: "bg-grape-soft/70",
+    box: "bg-grape-soft",
     heading: "text-grape",
-    active: "bg-grape text-white shadow-sm",
+    active: "border-ink bg-grape text-white shadow-[2px_2px_0_0_var(--color-ink)]",
     tools: [
       { id: "proscons", icon: "👍", label: "Pros & Cons" },
       { id: "weighted", icon: "⚖️", label: "Weighted" },
@@ -31,9 +31,9 @@ const GROUPS: { name: string; box: string; heading: string; active: string; tool
   },
   {
     name: "Ask friends",
-    box: "bg-mint-soft/80",
+    box: "bg-mint-soft",
     heading: "text-mint",
-    active: "bg-mint text-white shadow-sm",
+    active: "border-ink bg-mint text-white shadow-[2px_2px_0_0_var(--color-ink)]",
     tools: [{ id: "jury", icon: "💬", label: "Peer Review" }],
   },
 ];
@@ -130,12 +130,12 @@ function ChooseHow({ d, update }: { d: Dilemma; update: (p: Partial<Dilemma>) =>
             <button
               key={t.id}
               onClick={() => pick(t.id)}
-              className={`group rounded-lg border p-4 text-left transition hover:border-grape hover:bg-grape-soft/30 ${i === 0 ? "border-grape/40" : "border-ink/10"}`}
+              className={`card-sub group p-4 text-left transition hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_var(--color-grape)] ${i === 0 ? "bg-grape-soft/40" : ""}`}
             >
               <div className="flex items-center gap-2">
-                <span className="text-xl" aria-hidden>{t.icon}</span>
+                <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink bg-sun text-lg" aria-hidden>{t.icon}</span>
                 <span className="font-display text-lg font-semibold">{t.label}</span>
-                {i === 0 && <span className="chip border-grape/30 bg-grape-soft text-xs text-grape">Start here</span>}
+                {i === 0 && <span className="lab-label rounded border-[1.5px] border-ink bg-sun px-1.5 py-0.5 text-[10px] text-ink">Start here</span>}
               </div>
               <span className="mt-1 block text-sm text-ink/80">{t.what}</span>
               <span className="mt-0.5 block text-xs text-ink/50">Best for: {t.best}</span>
@@ -151,6 +151,17 @@ function ChooseHow({ d, update }: { d: Dilemma; update: (p: Partial<Dilemma>) =>
             </button>
           ))}
         </div>
+        <button
+          onClick={() => pick("jury")}
+          className="group flex w-full flex-wrap items-center gap-3 rounded-lg border-2 border-ink bg-mint-soft p-3 text-left shadow-[3px_3px_0_0_var(--color-ink)] transition hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_var(--color-ink)]"
+        >
+          <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-ink bg-white text-lg" aria-hidden>💬</span>
+          <span className="min-w-0 flex-1">
+            <span className="block font-display font-semibold">Rather ask friends? Try Peer Review</span>
+            <span className="block text-sm text-ink/70">Send a link and they vote on their phones. You can use the tools above anytime too.</span>
+          </span>
+          <span className="text-sm font-semibold text-ink group-hover:underline">Get a share link →</span>
+        </button>
       </section>
     );
   }
@@ -158,18 +169,19 @@ function ChooseHow({ d, update }: { d: Dilemma; update: (p: Partial<Dilemma>) =>
   return (
     <section className="space-y-3">
       <div>
-        <h2 className="font-display text-xl font-semibold">How do you want to decide?</h2>
+        <p className="lab-label text-grape">Choose your method</p>
+        <h2 className="font-display text-2xl font-bold">How do you want to decide?</h2>
         <p className="text-sm text-ink/60">You can always do both. Start one way and switch whenever.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <button onClick={() => setSelf(true)} className="card group text-left transition hover:border-grape hover:bg-grape-soft/20">
-          <span className="text-3xl" aria-hidden>🧠</span>
+        <button onClick={() => setSelf(true)} className="card group text-left transition hover:-translate-y-1 hover:bg-grape-soft hover:shadow-[7px_7px_0_0_var(--color-ink)]">
+          <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-ink bg-grape-soft text-3xl shadow-[2px_2px_0_0_var(--color-ink)]" aria-hidden>🧠</span>
           <h3 className="mt-2 font-display text-lg font-semibold">Decide myself</h3>
           <p className="mt-1 text-sm text-ink/70">Weigh your {d.options.length} options with a simple tool like pros &amp; cons. Takes a few minutes.</p>
           <span className="mt-3 inline-block text-sm font-semibold text-grape group-hover:underline">Choose a tool →</span>
         </button>
-        <button onClick={() => pick("jury")} className="card group text-left transition hover:border-grape hover:bg-grape-soft/20">
-          <span className="text-3xl" aria-hidden>💬</span>
+        <button onClick={() => pick("jury")} className="card group text-left transition hover:-translate-y-1 hover:bg-mint-soft hover:shadow-[7px_7px_0_0_var(--color-ink)]">
+          <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-ink bg-mint-soft text-3xl shadow-[2px_2px_0_0_var(--color-ink)]" aria-hidden>💬</span>
           <h3 className="mt-2 font-display text-lg font-semibold">Ask my friends</h3>
           <p className="mt-1 text-sm text-ink/70">Get a link to text your friends. They vote on their phones, no account needed.</p>
           <span className="mt-3 inline-block text-sm font-semibold text-grape group-hover:underline">Get a share link →</span>
@@ -234,16 +246,16 @@ export default function Workspace() {
       <>
       <nav aria-label="Tools" className="flex flex-wrap gap-3">
         {GROUPS.map((g) => (
-          <div key={g.name} className={`rounded-xl p-1.5 ${g.box}`}>
-            <div className={`px-2 pb-1 pt-0.5 text-[11px] font-bold uppercase tracking-wider ${g.heading}`}>{g.name}</div>
+          <div key={g.name} className={`rounded-xl border-2 border-ink p-1.5 shadow-[4px_4px_0_0_var(--color-ink)] ${g.box}`}>
+            <div className={`lab-label px-2 pb-1 pt-0.5 ${g.heading}`}>{g.name}</div>
             <div className="flex flex-wrap gap-1">
               {g.tools.map((t) => (
                 <button
                   key={t.id}
                   aria-current={d.tool === t.id ? "page" : undefined}
                   onClick={() => update({ tool: t.id })}
-                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition ${
-                    d.tool === t.id ? g.active : "text-ink/70 hover:bg-white/80 hover:text-ink"
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg border-2 px-3 py-1.5 text-sm font-semibold transition ${
+                    d.tool === t.id ? g.active : "border-transparent text-ink/70 hover:border-ink/30 hover:bg-white hover:text-ink"
                   }`}
                 >
                   <span aria-hidden>{t.icon}</span>

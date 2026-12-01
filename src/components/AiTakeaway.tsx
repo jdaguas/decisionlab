@@ -35,7 +35,7 @@ export function AiTakeaway({ d, update, poll }: { d: Dilemma; update: (p: Partia
   }
 
   return (
-    <div className="rounded-lg border border-grape/25 bg-grape-soft/40 p-4" aria-live="polite">
+    <div className="rounded-lg border-2 border-dashed border-grape bg-grape-soft/60 p-4" aria-live="polite">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 className="font-display text-lg font-semibold">✨ AI takeaway</h3>
         {saved && !loading && (

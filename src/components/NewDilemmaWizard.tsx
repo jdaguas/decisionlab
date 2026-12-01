@@ -163,7 +163,8 @@ function OptionSlot({
   const parsed = slot.text.trim() ? parseOptionText(slot.text) : null;
   const name = `option ${index + 1}`;
   return (
-    <li className="relative flex items-center gap-3 rounded-lg border border-ink/10 bg-white p-2.5 transition focus-within:border-grape/50 sm:flex-col sm:items-stretch sm:p-3">
+    <li className="card-sub relative flex items-center gap-3 p-2.5 transition focus-within:shadow-[4px_4px_0_0_var(--color-mint)] sm:flex-col sm:items-stretch sm:p-3">
+      <span className="lab-label absolute -top-2.5 left-3 rounded border-[1.5px] border-ink bg-white px-1.5 text-[10px] text-ink/70">Specimen {String.fromCharCode(65 + index)}</span>
       <div className="relative shrink-0">
         <PhotoPicker
           label={slot.image ? `Change photo for ${name}` : `Add a photo to ${name}`}
@@ -318,7 +319,7 @@ export function NewDilemmaWizard() {
 
   return (
     <div className="card space-y-5">
-      <ol className="flex flex-wrap items-center gap-2 text-xs font-medium text-ink/50">
+      <ol className="lab-label flex flex-wrap items-center gap-2 text-ink/50">
         {STEPS.map((s, i) => (
           <li key={s} className="flex items-center gap-2">
             <button
@@ -326,13 +327,13 @@ export function NewDilemmaWizard() {
               onClick={() => setStep(i)}
               className={`flex items-center gap-1.5 ${i === step ? "text-ink" : i < step ? "hover:text-ink" : ""}`}
             >
-              <span className={`grid h-5 w-5 place-items-center rounded-full text-[10px] ${i <= step ? "bg-grape text-white" : "bg-ink/10"}`}>
+              <span className={`grid h-6 w-6 place-items-center rounded-full border-2 border-ink font-mono text-[10px] font-bold ${i <= step ? "bg-grape text-white" : "bg-white text-ink/50"}`}>
                 {i < step ? "✓" : i + 1}
               </span>
               {s}
               {i > 0 && <span className="hidden font-normal text-ink/40 sm:inline">(optional)</span>}
             </button>
-            {i < STEPS.length - 1 && <span className="h-px w-4 bg-ink/15 sm:w-6" />}
+            {i < STEPS.length - 1 && <span className="h-0.5 w-4 bg-ink/30 sm:w-6" />}
           </li>
         ))}
       </ol>
@@ -398,7 +399,7 @@ export function NewDilemmaWizard() {
               + Just Yes / No
             </button>
           )}
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-x-4 gap-y-6 pt-2 sm:grid-cols-3">
             {slots.map((s, i) => (
               <OptionSlot
                 key={s.key}

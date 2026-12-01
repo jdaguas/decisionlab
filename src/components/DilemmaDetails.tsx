@@ -112,8 +112,8 @@ const withoutUrl = ({ url: _u, ...rest }: Option): Option => (void _u, rest);
 const withoutImage = ({ image: _i, imageId: _id, ...rest }: Option): Option => (void _i, void _id, rest);
 
 function AddInline({
-  placeholder, onAdd, max, onPastePhotos,
-}: { placeholder: string; onAdd: (v: string) => boolean; max: number; onPastePhotos?: (items: Dropped[]) => void }) {
+  placeholder, onAdd, max, onPastePhotos, autoFocus, onEscape,
+}: { placeholder: string; onAdd: (v: string) => boolean; max: number; onPastePhotos?: (items: Dropped[]) => void; autoFocus?: boolean; onEscape?: () => void }) {
   const [v, setV] = useState("");
   const submit = () => {
     if (onAdd(v)) setV("");
@@ -131,7 +131,11 @@ function AddInline({
         placeholder={placeholder}
         maxLength={max}
         value={v}
+        autoFocus={autoFocus}
         onChange={(e) => setV(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") onEscape?.();
+        }}
         onPaste={async (e) => {
           // A copied photo (not text) becomes a photo option.
           if (!onPastePhotos || ![...e.clipboardData.files].some((f) => f.type.startsWith("image/"))) return;
@@ -146,7 +150,7 @@ function AddInline({
 }
 
 /** A roomy card for one option: name, link, and dealbreaker status at a glance. */
-function OptionCard({ d, update, optionId, onRemove }: Props & { optionId: string; onRemove: () => void }) {
+function OptionCard({ d, update, optionId, onRemove, index }: Props & { optionId: string; onRemove: () => void; index: number }) {
   const o = d.options.find((x) => x.id === optionId)!;
   const [editingLink, setEditingLink] = useState(false);
   const [linkDraft, setLinkDraft] = useState(o.url ?? "");
@@ -177,8 +181,8 @@ function OptionCard({ d, update, optionId, onRemove }: Props & { optionId: strin
 
   return (
     <li
-      className={`group relative flex min-h-28 flex-col justify-between gap-3 rounded-lg border bg-white p-4 shadow-sm transition ${
-        dragOver ? "border-grape ring-2 ring-grape/20" : broken.length ? "border-coral/40" : "border-white hover:border-grape/30 hover:shadow-md"
+      className={`group relative flex min-h-28 flex-col justify-between gap-3 rounded-lg border-[1.5px] bg-white p-4 pt-5 transition ${
+        dragOver ? "border-ink shadow-[4px_4px_0_0_var(--color-mint)]" : broken.length ? "border-coral shadow-[3px_3px_0_0_var(--color-coral)]" : "border-ink/80 shadow-[3px_3px_0_0_var(--color-grape)] hover:-translate-y-0.5 hover:shadow-[5px_5px_0_0_var(--color-grape)]"
       }`}
       onDragOver={(e) => {
         if (!isUsefulDrag(e.dataTransfer)) return;
@@ -202,6 +206,7 @@ function OptionCard({ d, update, optionId, onRemove }: Props & { optionId: strin
         if (url) patchOption((x) => ({ ...x, url }));
       }}
     >
+      <span className="lab-label absolute -top-2.5 left-3 rounded border-[1.5px] border-ink bg-white px-1.5 text-[10px] text-ink/70">Specimen {String.fromCharCode(65 + index)}</span>
       <button
         className="absolute top-2 right-2 rounded px-1.5 text-ink/30 hover:bg-ink/5 hover:text-ink"
         aria-label={`Remove option ${o.label}`}
@@ -306,6 +311,7 @@ function OptionCard({ d, update, optionId, onRemove }: Props & { optionId: strin
 export function DilemmaDetails({ d, update }: Props) {
   const [dropping, setDropping] = useState(false);
   const [dropNote, setDropNote] = useState<string | null>(null);
+  const [adding, setAdding] = useState(false);
   const addDropped = (items: Dropped[]) => {
     const { added, skipped } = optionsFromDropped(d.options, items);
     if (added.length) update({ options: [...d.options, ...added] });
@@ -318,7 +324,7 @@ export function DilemmaDetails({ d, update }: Props) {
     d.matrices.some((m) => m.pos[optionId]) || !!d.tree[optionId]?.length;
 
   return (
-    <div className="space-y-6 rounded-xl border border-grape/15 bg-grape-soft/60 p-4">
+    <div className="space-y-6 rounded-xl border-2 border-ink bg-grape-soft p-4 shadow-[5px_5px_0_0_var(--color-ink)] sm:p-5">
       <div
         className={`relative -m-2 rounded-lg p-2 transition ${dropping ? "bg-grape-soft/40 outline-2 outline-dashed outline-grape" : ""}`}
         onDragOver={(e) => {
@@ -340,13 +346,14 @@ export function DilemmaDetails({ d, update }: Props) {
             Drop photos or links to add options
           </div>
         )}
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-grape/80">
+        <h2 className="mb-2 lab-label text-ink">
           Options <span className="font-normal normal-case tracking-normal text-ink/35">· drag in photos or links</span>
         </h2>
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {d.options.map((o) => (
+        <ul className="grid gap-x-4 gap-y-6 pt-2 sm:grid-cols-2 lg:grid-cols-3">
+          {d.options.map((o, i) => (
             <OptionCard
               key={o.id}
+              index={i}
               d={d}
               update={update}
               optionId={o.id}
@@ -357,8 +364,21 @@ export function DilemmaDetails({ d, update }: Props) {
               }}
             />
           ))}
-          {d.options.length < 6 && (
-            <li className="flex min-h-28 flex-col justify-center gap-2 rounded-lg border border-dashed border-grape/30 bg-white/50 p-4">
+          {d.options.length >= 2 && d.options.length < 6 && !adding && (
+            <li>
+              <button
+                onClick={() => setAdding(true)}
+                aria-label="Add another option"
+                className="group grid h-full min-h-28 w-full place-items-center rounded-lg border-2 border-dashed border-ink/40 bg-white/40 transition hover:border-ink hover:bg-white"
+              >
+                <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-ink bg-sun text-4xl font-light leading-none shadow-[3px_3px_0_0_var(--color-ink)] transition group-hover:-translate-y-0.5 group-hover:shadow-[4px_4px_0_0_var(--color-ink)] group-active:translate-y-0.5 group-active:shadow-none">
+                  +
+                </span>
+              </button>
+            </li>
+          )}
+          {d.options.length < 6 && (d.options.length < 2 || adding) && (
+            <li className="flex min-h-28 flex-col justify-center gap-2 rounded-lg border-2 border-dashed border-ink/40 bg-white/60 p-4">
               <span className="text-sm text-ink/50">
                 {d.options.length === 0 ? "No options yet. You're gathering opinions." : d.options.length === 1 ? "Add one more to compare." : "Another option?"}
               </span>
@@ -376,6 +396,7 @@ export function DilemmaDetails({ d, update }: Props) {
                   });
                   if (photos.length > room) alert(`Only ${room} more option${room === 1 ? "" : "s"} fit (6 max).`);
                   update({ options: [...d.options, ...added] });
+                  setAdding(false);
                 }}
               >
                 📷 Add photos as options
@@ -383,21 +404,29 @@ export function DilemmaDetails({ d, update }: Props) {
               <AddInline
                 placeholder="Add an option or paste a link"
                 max={600}
+                autoFocus={adding}
+                onEscape={() => setAdding(false)}
                 onPastePhotos={addDropped}
                 onAdd={(v) => {
                   const p = addOption(d, v);
-                  if (p) update(p);
+                  if (p) {
+                    update(p);
+                    setAdding(false);
+                  }
                   return !!p;
                 }}
               />
+              {adding && (
+                <button className="self-start text-xs font-medium text-ink/50 hover:text-ink" onClick={() => setAdding(false)}>Cancel</button>
+              )}
             </li>
           )}
         </ul>
         {dropNote && <p className="mt-2 text-xs text-ink/50">{dropNote}</p>}
       </div>
 
-      <div>
-        <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-grape/80">Dealbreakers</h2>
+      <div className="pt-2">
+        <h2 className="mb-2 lab-label text-ink">Dealbreakers</h2>
         <div className="flex flex-wrap items-center gap-2">
           {d.dealbreakers.map((b) => (
             <span key={b.id} className="chip gap-1 border-coral/30 bg-coral-soft/50 pr-1">

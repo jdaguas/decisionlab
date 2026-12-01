@@ -9,8 +9,8 @@ import { AiTakeaway } from "./AiTakeaway";
 
 function Signal({ name, value, hint }: { name: string; value: string | null; hint: string }) {
   return (
-    <div className="rounded-md border border-ink/10 bg-paper p-3">
-      <div className="text-xs font-semibold uppercase tracking-wide text-ink/50">{name}</div>
+    <div className="rounded-md border-[1.5px] border-ink/70 bg-white p-3 shadow-[2px_2px_0_0_var(--color-grape)]">
+      <div className="lab-label text-[10px] text-ink/60">{name}</div>
       <div className="font-display font-bold">{value ?? <span className="text-ink/40">{hint}</span>}</div>
     </div>
   );
@@ -63,7 +63,7 @@ export function Decide({ d, update, poll }: { d: Dilemma; update: (p: Partial<Di
       <AiTakeaway d={d} update={update} poll={poll} />
 
       {!editing && d.outcome ? (
-        <div className="rounded-md border border-mint/40 bg-mint-soft p-4">
+        <div className="rounded-lg border-2 border-ink bg-mint-soft p-4 shadow-[3px_3px_0_0_var(--color-mint)]">
           <p className="text-sm font-semibold text-mint">Decided {new Date(d.outcome.decidedAt).toLocaleDateString()}</p>
           <p className="font-display text-2xl font-semibold tracking-tight">{labelOf(d.options, d.outcome.optionId)}</p>
           {d.outcome.note && <p className="mt-1 text-ink/70">&ldquo;{d.outcome.note}&rdquo;</p>}
@@ -77,7 +77,7 @@ export function Decide({ d, update, poll }: { d: Dilemma; update: (p: Partial<Di
               {d.options.map((o) => (
                 <label
                   key={o.id}
-                  className={`chip cursor-pointer px-4 py-1.5 ${choice === o.id ? "bg-grape text-white" : "bg-white hover:bg-grape-soft"}`}
+                  className={`chip cursor-pointer px-4 py-1.5 border-[1.5px] ${choice === o.id ? "border-ink bg-grape text-white shadow-[2px_2px_0_0_var(--color-ink)]" : "border-ink/40 bg-white hover:bg-grape-soft"}`}
                 >
                   <input type="radio" name="choice" className="sr-only" value={o.id} checked={choice === o.id} onChange={() => setChoice(o.id)} />
                   <OptionImage o={o} size="dot" className="mr-1.5" />

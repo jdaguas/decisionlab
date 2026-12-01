@@ -19,9 +19,24 @@ export default function Home() {
   return (
     <div className="space-y-10">
       <section className="mx-auto max-w-2xl space-y-6">
-        <div className="space-y-2 text-center">
-          <h1 className="font-display text-3xl font-semibold tracking-tight sm:text-4xl">
-            Too complicated for a coin flip. <span className="text-grape">Too silly for a spreadsheet.</span>
+        <div className="space-y-3 text-center">
+          <div aria-hidden className="flex items-end justify-center gap-3 text-4xl">
+            <span className="wobble">🧪</span>
+            <span className="relative">
+              ⚗️
+              <span className="bubble -top-1 left-[40%] h-2 w-2 border border-ink bg-mint-soft" />
+              <span className="bubble -top-1 left-[60%] h-1.5 w-1.5 border border-ink bg-mint-soft [animation-delay:1.1s]" />
+            </span>
+            <span className="wobble [animation-delay:1.5s]">🔬</span>
+          </div>
+          <p className="lab-label inline-block rounded-md border-2 border-ink bg-sun px-2 py-0.5 shadow-[2px_2px_0_0_var(--color-ink)]">Experiment № 001 · your dilemma</p>
+          <h1 className="isolate font-display text-3xl font-bold tracking-tight sm:text-5xl">
+            Too complicated for a coin flip.{" "}
+            <span className="relative whitespace-nowrap text-grape">
+              <span aria-hidden className="absolute inset-x-0 bottom-1 -z-10 h-3 -rotate-1 bg-sun/80 sm:h-4" />
+              Too silly
+            </span>{" "}
+            <span className="text-grape">for a spreadsheet.</span>
           </h1>
           <p className="text-ink/60">
             Describe it once, then try it through pros &amp; cons, a weighted comparison, or peer review from friends.
@@ -33,7 +48,7 @@ export default function Home() {
 
       {dilemmas && dilemmas.length > 0 && (
       <section>
-        <h2 className="mb-1 font-display text-xl font-semibold">Your dilemmas</h2>
+        <h2 className="mb-1 font-display text-xl font-bold">🧫 Your experiments</h2>
         <p className="mb-3 text-sm text-ink/50">Saved in this browser.</p>
         {(
           <ul className="grid gap-4 sm:grid-cols-2">
