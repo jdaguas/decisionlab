@@ -1,6 +1,6 @@
 "use client";
 
-import { scoreFor, weightedSummary } from "@/lib/analysis";
+import { isRuledOut, scoreFor, weightedSummary } from "@/lib/analysis";
 import { uid } from "@/lib/storage";
 import type { Criterion, Dilemma } from "@/lib/types";
 import { DealbreakerToggle } from "./DilemmaDetails";
@@ -21,6 +21,9 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
   const setScore = (optionId: string, criterionId: string, score: number) =>
     update({ scores: { ...d.scores, [optionId]: { ...d.scores[optionId], [criterionId]: score } } });
 
+  const hasDb = d.dealbreakers.length > 0;
+  const ruledOut = d.options.filter((o) => isRuledOut(d, o.id));
+
   return (
     <div className="space-y-4">
       <p className="note text-sm">
@@ -28,13 +31,30 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
         &ldquo;Cost&rdquo; a cheap option gets a 5.
       </p>
 
-      {d.dealbreakers.length > 0 && (
-        <div className="card overflow-x-auto">
-          <h3 className="mb-1 font-display font-bold">🚫 Dealbreakers first</h3>
-          <p className="mb-3 text-xs text-ink/70">
-            Does any option break one? Breaking one rules it out no matter how it scores. These are the same
-            checks as in Pros &amp; Cons.
-          </p>
+      {hasDb && d.dealbreakersChecked && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border-[1.5px] border-ink/40 bg-white/80 px-4 py-2.5 text-sm">
+          <span>
+            <span className="lab-label mr-2 text-mint">✓ Step 1 · Dealbreakers</span>
+            {ruledOut.length ? (
+              <span className="font-semibold text-coral">Ruled out: {ruledOut.map((o) => o.label).join(", ")}</span>
+            ) : (
+              <span className="text-ink/80">Every option passes.</span>
+            )}
+          </span>
+          <button className="btn-ghost" onClick={() => update({ dealbreakersChecked: false })}>Edit</button>
+        </div>
+      )}
+
+      {hasDb && !d.dealbreakersChecked && (
+        <div className="card space-y-3 overflow-x-auto">
+          <div>
+            <p className="lab-label text-grape">Step 1 of 2 · Dealbreakers</p>
+            <h3 className="font-display text-lg font-bold">🚫 Does any option break a dealbreaker?</h3>
+            <p className="text-sm text-ink/80">
+              Check any it breaks. A ruled-out option is crossed out in every tool, no matter how it scores. These
+              checks are shared with Pros &amp; Cons.
+            </p>
+          </div>
           <table className="w-full min-w-[480px] text-sm">
             <thead>
               <tr className="text-left">
@@ -59,10 +79,25 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
               ))}
             </tbody>
           </table>
+          <div className="flex justify-end border-t border-ink/10 pt-3">
+            <button
+              className="btn-primary"
+              onClick={() => {
+                update({ dealbreakersChecked: true });
+                setTimeout(() => document.getElementById("criteria")?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+              }}
+            >
+              Done · next: what matters →
+            </button>
+          </div>
         </div>
       )}
 
-      <div className="card overflow-x-auto">
+      <div id="criteria" className="card scroll-mt-24 overflow-x-auto">
+        <div className="mb-3">
+          {hasDb && <p className="lab-label text-grape">Step 2 of 2 · What matters</p>}
+          <h3 className="font-display text-lg font-bold">⚖️ What matters to you?</h3>
+        </div>
         {d.criteria.length === 0 ? (
           <p className="text-ink/80">No criteria yet. Add one below or pick a suggestion.</p>
         ) : (

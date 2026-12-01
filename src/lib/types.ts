@@ -78,6 +78,8 @@ export type Dilemma = {
   chooseHow?: boolean;
   poll?: { token: string; ownerKey?: string; shareDealbreakers?: boolean; createdAt: string };
   outcome?: { optionId: string; note: string; decidedAt: string };
+  /** Weighted tool: dealbreaker step marked done, so it shows as a one-line summary. */
+  dealbreakersChecked?: boolean;
   /** Set when you mark the dilemma complete on the home page (greys it out). */
   completedAt?: string;
   /** Last AI takeaway; `sig` fingerprints the inputs it was written from. */
