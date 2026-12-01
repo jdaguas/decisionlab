@@ -6,7 +6,7 @@ import { MAX_BODY, summarize } from "@/lib/server/takeaway";
 /*
  * POST /api/summarize: the AI takeaway. Prompt and model call live in lib/server/takeaway.ts.
  * Cost guards: per-IP and global rate limits, a capped request body, and a max_tokens cap
- * on every call. Set a spending limit in the Anthropic Console too.
+ * on every call. Set a budget on the key in Vercel AI Gateway too.
  */
 
 export async function POST(req: Request) {

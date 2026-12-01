@@ -55,6 +55,7 @@ public/proposal.html         the project proposal page
 
 - **Unguessable ids.** Share links are 128-bit random tokens, and photo ids are 144-bit.
 - **Only what reviewers need goes to the server:** the question, options (with links and photos), and dealbreakers only if you allow it. Pros, cons, ratings, matrices, and trees stay local.
+- **The AI takeaway is opt-in.** Only when you click "Sum up my thinking" does a compact summary of your entries go through Vercel AI Gateway to the model (GPT-4.1 mini). The button says so. Nothing is stored on the server; the takeaway is saved in your browser. See [V2_NOTES.md](V2_NOTES.md) for the full security pass.
 - **Only the creator can edit a live poll.** Creating one returns a private owner key, and only its SHA-256 hash is stored.
 - **Links must be `http(s)`.** They're checked on the server and again before display, so `javascript:` links can't run.
 - **Photos must really be JPEG, PNG, or WebP.** The server checks the file's actual contents, not its name, so SVG or HTML disguised as an image is rejected. Size is capped. Photos are served with `nosniff` and a sandboxing Content-Security-Policy.
@@ -92,5 +93,5 @@ npx vercel --prod
 - [x] Keys only in env vars; `.env*` is gitignored (except `.env.example`).
 - [x] `.claude/settings.json` denies agent reads and edits of `.env` files.
 - [x] RLS on for `polls`, `votes`, and `images`; Supabase security advisor shows no issues beyond the intended "RLS enabled, no policies".
-- [x] Free tiers only; no paid APIs or model calls.
+- [x] AI calls go through Vercel AI Gateway on prepaid credit (no card), with per-IP and global rate limits and capped input/output.
 - [ ] Run `/security-review` before sharing the link.

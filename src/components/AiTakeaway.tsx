@@ -76,6 +76,7 @@ export function AiTakeaway({ d, update, poll }: { d: Dilemma; update: (p: Partia
               : "Fill in any tool above (or get a few friend votes), and AI will sum up what it all points to."}
           </p>
           <button className="btn-primary" disabled={!ready} onClick={run}>✨ Sum up my thinking</button>
+          <p className="text-xs text-ink/50">Sends what you&apos;ve entered to an AI model. Nothing is saved on our servers.</p>
         </div>
       )}
 

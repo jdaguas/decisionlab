@@ -16,17 +16,26 @@ import { MatrixTool } from "@/components/MatrixTool";
 import { TreeTool } from "@/components/TreeTool";
 import { ToolExample } from "@/components/ToolExamples";
 
-const GROUPS: { name: string; tools: { id: Tool; label: string }[] }[] = [
+const GROUPS: { name: string; box: string; heading: string; active: string; tools: { id: Tool; icon: string; label: string }[] }[] = [
   {
     name: "Decide myself",
+    box: "bg-grape-soft/70",
+    heading: "text-grape",
+    active: "bg-grape text-white shadow-sm",
     tools: [
-      { id: "proscons", label: "Pros & Cons" },
-      { id: "weighted", label: "Weighted" },
-      { id: "matrix", label: "2×2 Matrix" },
-      { id: "tree", label: "Decision Tree" },
+      { id: "proscons", icon: "👍", label: "Pros & Cons" },
+      { id: "weighted", icon: "⚖️", label: "Weighted" },
+      { id: "matrix", icon: "🎯", label: "2×2 Matrix" },
+      { id: "tree", icon: "🌳", label: "Decision Tree" },
     ],
   },
-  { name: "Ask friends", tools: [{ id: "jury", label: "Peer Review" }] },
+  {
+    name: "Ask friends",
+    box: "bg-mint-soft/80",
+    heading: "text-mint",
+    active: "bg-mint text-white shadow-sm",
+    tools: [{ id: "jury", icon: "💬", label: "Peer Review" }],
+  },
 ];
 
 /**
@@ -223,26 +232,21 @@ export default function Workspace() {
         <ChooseHow d={d} update={update} />
       ) : (
       <>
-      <div className="space-y-3">
-      <p className="text-sm font-medium text-ink/70">
-        {d.tool === "jury"
-          ? "Share a link and watch the votes come in. Want to weigh it yourself too? Pick a tool under “Decide myself”."
-          : "Fill in the tool below. Switch tools anytime. When you’re ready, make your call at the bottom."}
-      </p>
-      <nav aria-label="Tools" className="flex flex-wrap items-end gap-x-6 gap-y-3 border-b border-ink/10">
+      <nav aria-label="Tools" className="flex flex-wrap gap-3">
         {GROUPS.map((g) => (
-          <div key={g.name}>
-            <div className="mb-1 text-[11px] font-semibold uppercase tracking-wide text-ink/40">{g.name}</div>
-            <div className="flex gap-1">
+          <div key={g.name} className={`rounded-xl p-1.5 ${g.box}`}>
+            <div className={`px-2 pb-1 pt-0.5 text-[11px] font-bold uppercase tracking-wider ${g.heading}`}>{g.name}</div>
+            <div className="flex flex-wrap gap-1">
               {g.tools.map((t) => (
                 <button
                   key={t.id}
                   aria-current={d.tool === t.id ? "page" : undefined}
                   onClick={() => update({ tool: t.id })}
-                  className={`-mb-px border-b-2 px-3 py-2 text-sm font-medium transition ${
-                    d.tool === t.id ? "border-grape text-ink" : "border-transparent text-ink/50 hover:text-ink"
+                  className={`flex items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition ${
+                    d.tool === t.id ? g.active : "text-ink/70 hover:bg-white/80 hover:text-ink"
                   }`}
                 >
+                  <span aria-hidden>{t.icon}</span>
                   {t.label}
                 </button>
               ))}
@@ -250,7 +254,6 @@ export default function Workspace() {
           </div>
         ))}
       </nav>
-      </div>
 
       {d.tool === "jury" ? (
         <Jury d={d} update={update} poll={poll} syncNote={syncNote} />
