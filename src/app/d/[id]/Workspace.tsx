@@ -169,9 +169,9 @@ function ChooseHow({ d, update }: { d: Dilemma; update: (p: Partial<Dilemma>) =>
   return (
     <section className="space-y-3">
       <div>
-        <p className="lab-label text-grape">Choose your method</p>
-        <h2 className="font-display text-2xl font-bold">How do you want to decide?</h2>
-        <p className="text-sm text-ink/60">You can always do both. Start one way and switch whenever.</p>
+        <p className="lab-label"><span className="on-paper text-grape">Choose your method</span></p>
+        <h2 className="font-display text-2xl font-bold"><span className="on-paper">How do you want to decide?</span></h2>
+        <p className="note mt-1 text-sm">You can always do both. Start one way and switch whenever.</p>
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
         <button onClick={() => setSelf(true)} className="card group text-left transition hover:-translate-y-1 hover:bg-grape-soft hover:shadow-[7px_7px_0_0_var(--color-ink)]">
@@ -234,8 +234,8 @@ export default function Workspace() {
   return (
     <div className="space-y-6">
       <div>
-        <Link href="/" className="btn-ghost -ml-2 mb-2">← All dilemmas</Link>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{d.question}</h1>
+        <Link href="/" className="btn-ghost -ml-2 mb-2 bg-paper/90">← All dilemmas</Link>
+        <h1 className="font-display text-3xl font-semibold tracking-tight"><span className="on-paper">{d.question}</span></h1>
       </div>
 
       <DilemmaDetails d={d} update={update} />

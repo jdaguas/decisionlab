@@ -20,7 +20,7 @@ export function ProsCons({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-ink/60">
+      <p className="note text-sm">
         List what&apos;s good and bad about each option, and mark how much each one matters to you.
       </p>
       <div className={`grid gap-4 ${d.options.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
@@ -103,7 +103,7 @@ export function ProsCons({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
           );
         })}
       </div>
-      <p className="text-xs text-ink/50">
+      <p className="note text-xs">
         Tip: click the dots to set importance (● minor, ●● matters, ●●● big deal). The score is just pros minus
         cons. It&apos;s a nudge, not an answer.
       </p>

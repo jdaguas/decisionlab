@@ -146,7 +146,7 @@ export function MatrixTool({ d, update }: Props) {
   if (!m) {
     return (
       <div className="space-y-4">
-        <p className="text-sm text-ink/60">
+        <p className="note text-sm">
           Place your options on a 2×2 grid to see how they stack up on two variables. You can make several grids to
           compare different pairs.
         </p>
@@ -206,7 +206,7 @@ export function MatrixTool({ d, update }: Props) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-ink/60">
+      <p className="note text-sm">
         Drag each option onto the grid. Top-right is the best corner. Click any label to rename it, or add another grid
         to compare different variables.
       </p>

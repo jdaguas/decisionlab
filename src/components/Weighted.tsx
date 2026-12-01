@@ -23,7 +23,7 @@ export function Weighted({ d, update }: { d: Dilemma; update: (p: Partial<Dilemm
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-ink/60">
+      <p className="note text-sm">
         Pick what matters, decide how much it matters, then rate each option. Higher is always better, so for
         &ldquo;Cost&rdquo; a cheap option gets a 5.
       </p>

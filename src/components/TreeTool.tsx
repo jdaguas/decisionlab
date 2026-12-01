@@ -202,7 +202,7 @@ export function TreeTool({ d, update }: Props) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-ink/60">
+      <p className="note text-sm">
         Break each option down and follow it where it leads, e.g. <em>Cost → Short term → Adoption fees</em>. Add a{" "}
         <strong>% What if</strong> to imagine scenarios, and a <strong>feeling</strong> to say how you&apos;d feel. Scores roll up
         the tree. Press Enter for the next branch.
@@ -266,7 +266,7 @@ export function TreeTool({ d, update }: Props) {
         </ul>
       </div>
 
-      <p className="text-xs text-ink/50">
+      <p className="note text-xs">
         Feelings run from 😫 −2 (awful) to 🤩 +2 (great). Scenarios are averaged by their chances; plain categories
         count equally. Your chances are guesses, and that&apos;s fine. The point is to notice what you&apos;re actually
         worried about.

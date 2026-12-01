@@ -38,7 +38,7 @@ export default function Home() {
             </span>{" "}
             <span className="text-grape">for a spreadsheet.</span>
           </h1>
-          <p className="text-ink/60">
+          <p className="note mx-auto">
             Describe it once, then try it through pros &amp; cons, a weighted comparison, or peer review from friends.
             You still make the call.
           </p>
@@ -48,8 +48,8 @@ export default function Home() {
 
       {dilemmas && dilemmas.length > 0 && (
       <section>
-        <h2 className="mb-1 font-display text-xl font-bold">🧫 Your experiments</h2>
-        <p className="mb-3 text-sm text-ink/50">Saved in this browser.</p>
+        <h2 className="mb-1 font-display text-xl font-bold"><span className="on-paper">🧫 Your experiments</span></h2>
+        <p className="note mb-3 text-sm">Saved in this browser.</p>
         {(
           <ul className="grid gap-4 sm:grid-cols-2">
             {dilemmas.map((d) => (

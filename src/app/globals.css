@@ -15,13 +15,10 @@
   --color-sun: #ffcf4a;
 }
 
-body,
-.notebook-page {
+body {
   color: var(--color-ink);
-  /* Lab-notebook graph paper: fine 8px grid with a heavier line every 40px.
-     Fixed attachment keeps the page's grid lined up with the grid around it. */
+  /* Lab-notebook graph paper: fine 8px grid with a heavier line every 40px. */
   background-color: var(--color-paper);
-  background-attachment: fixed;
   background-image:
     linear-gradient(rgba(109, 74, 255, 0.09) 1px, transparent 1px),
     linear-gradient(90deg, rgba(109, 74, 255, 0.09) 1px, transparent 1px),
@@ -95,6 +92,15 @@ body,
     background-size: 12px 100%, 6px 100%;
     background-repeat: no-repeat;
     background-position: left top, left top;
+  }
+  /* Loose text sitting on the graph paper: a small frosted note card so the
+     background shapes never compete with it. */
+  .note {
+    @apply w-fit max-w-full rounded-md border-[1.5px] border-ink/20 bg-white/90 px-3 py-1.5 text-ink/75 backdrop-blur-sm;
+  }
+  /* Loose headings: a paper-colored highlight behind each line of text. */
+  .on-paper {
+    @apply rounded-sm bg-paper/90 px-1 [box-decoration-break:clone] [-webkit-box-decoration-break:clone];
   }
   .bubble {
     @apply pointer-events-none absolute rounded-full;
