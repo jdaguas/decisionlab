@@ -4,12 +4,15 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { saveDilemma, uid } from "@/lib/storage";
 import type { Dilemma } from "@/lib/types";
-import { parseOptionText } from "@/lib/links";
+import { nameFromUrl, parseOptionText, safeUrl } from "@/lib/links";
 import { nextPhotoLabel, PhotoPicker } from "./DilemmaDetails";
 
 const MAX_OPTIONS = 6;
-/** One option box in the wizard: a name (or pasted link) and/or a photo. */
-type Slot = { key: string; text: string; image?: string };
+/** One option box in the wizard: a name, an optional link, and/or a photo. */
+type Slot = { key: string; text: string; link?: string; image?: string };
+
+/** Is this text just a link, with nothing else? */
+const isBareLink = (t: string) => { const p = parseOptionText(t); return !!p.url && !t.trim().includes(" "); };
 import { isUsefulDrag, readTransfer, type Dropped } from "@/lib/drop";
 
 const EXAMPLES = [
@@ -160,7 +163,7 @@ function OptionSlot({
   onEnter: () => void;
   onPastePhotos: (items: Dropped[]) => void;
 }) {
-  const parsed = slot.text.trim() ? parseOptionText(slot.text) : null;
+  const badLink = !!slot.link?.trim() && !safeUrl(slot.link);
   const name = `option ${index + 1}`;
   return (
     <li className="card-sub relative flex items-center gap-3 p-2.5 transition focus-within:shadow-[4px_4px_0_0_var(--color-mint)] sm:flex-col sm:items-stretch sm:p-3">
@@ -197,7 +200,7 @@ function OptionSlot({
           aria-label={`Option ${index + 1} name`}
           className="input font-medium"
           maxLength={600}
-          placeholder={slot.image ? "Name it (optional)" : `Option ${index + 1}`}
+          placeholder={slot.image || slot.link?.trim() ? "Name it" : `Option ${index + 1}`}
           value={slot.text}
           onChange={(e) => onChange({ text: e.target.value })}
           onKeyDown={(e) => {
@@ -207,16 +210,37 @@ function OptionSlot({
             }
           }}
           onPaste={async (e) => {
+            // A bare link pasted into the name box goes to the link box instead.
+            const pasted = e.clipboardData.getData("text/plain").trim();
+            if (pasted && isBareLink(pasted) && !slot.link?.trim()) {
+              e.preventDefault();
+              onChange({ link: pasted });
+              return;
+            }
             if (![...e.clipboardData.files].some((f) => f.type.startsWith("image/"))) return;
             e.preventDefault();
             onPastePhotos(await readTransfer(e.clipboardData));
           }}
         />
-        {parsed?.url && (
-          <p className="mt-1 truncate text-xs font-medium text-grape" title={parsed.url}>
-            🔗 Link saved{parsed.label ? ` · “${parsed.label}”` : ""}
-          </p>
-        )}
+        <div className="relative mt-1.5">
+          <span aria-hidden className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-xs">🔗</span>
+          <input
+            aria-label={`Option ${index + 1} link (optional)`}
+            className={`input py-1 pl-7 text-xs ${badLink ? "border-coral" : ""}`}
+            maxLength={500}
+            inputMode="url"
+            placeholder="Link (optional)"
+            value={slot.link ?? ""}
+            onChange={(e) => onChange({ link: e.target.value })}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                onEnter();
+              }
+            }}
+          />
+        </div>
+        {badLink && <p className="mt-1 text-xs text-coral">Not a web link. Try https://…</p>}
       </div>
       {canRemove && (
         <button
@@ -252,10 +276,11 @@ export function NewDilemmaWizard() {
     setSlots((cur) => {
       const out = [...cur];
       for (const it of items) {
+        const text = it.kind === "text" ? it.text.trim().slice(0, 600) : "";
         const fill: Partial<Slot> =
-          it.kind === "photo" ? { image: it.image, ...(it.url ? { text: it.url } : {}) } : { text: it.text.trim().slice(0, 600) };
-        if (it.kind !== "photo" && !fill.text) continue;
-        const empty = out.findIndex((x) => !x.text.trim() && !x.image);
+          it.kind === "photo" ? { image: it.image, ...(it.url ? { link: it.url } : {}) } : isBareLink(text) ? { link: text } : { text };
+        if (it.kind !== "photo" && !fill.text && !fill.link) continue;
+        const empty = out.findIndex((x) => !x.text.trim() && !x.image && !x.link?.trim());
         if (empty >= 0) out[empty] = { ...out[empty], ...fill };
         else if (out.length < MAX_OPTIONS) out.push({ key: uid(), text: "", ...fill });
       }
@@ -263,7 +288,7 @@ export function NewDilemmaWizard() {
     });
   };
 
-  const filled = slots.filter((s) => s.text.trim() || s.image);
+  const filled = slots.filter((s) => s.text.trim() || s.image || s.link?.trim());
   const filledDb = (() => {
     // Whatever is still typed in the box counts too, so clicking Next never loses it.
     const t = dbDraft.trim();
@@ -274,10 +299,12 @@ export function NewDilemmaWizard() {
   function toOptions() {
     const taken: string[] = [];
     return filled.map((s) => {
-      const parsed = s.text.trim() ? parseOptionText(s.text) : { label: "" };
-      const label = parsed.label || nextPhotoLabel(taken);
+      // The name box can still hold "Name https://…"; a link in the link box wins.
+      const parsed: { label: string; url?: string } = s.text.trim() ? parseOptionText(s.text) : { label: "" };
+      const url = safeUrl(s.link) ?? parsed.url;
+      const label = parsed.label || (url && !s.image ? nameFromUrl(url) : nextPhotoLabel(taken));
       taken.push(label);
-      return { id: uid(), ...parsed, label, ...(s.image ? { image: s.image } : {}) };
+      return { id: uid(), label, ...(url ? { url } : {}), ...(s.image ? { image: s.image } : {}) };
     });
   }
 
@@ -285,6 +312,7 @@ export function NewDilemmaWizard() {
     setError(null);
     if (step === 0 && !question.trim()) return setError("Write down your dilemma first.");
     if (step === 1) {
+      if (filled.some((s) => s.link?.trim() && !safeUrl(s.link))) return setError("One of the links isn't a web link. Fix it or clear it.");
       if (filled.length === 1) return setError("Add a second option, or clear this one to just gather opinions from friends.");
       const labels = toOptions().map((o) => o.label.toLowerCase());
       if (new Set(labels).size < labels.length) return setError("Two of your options have the same name.");
@@ -389,7 +417,7 @@ export function NewDilemmaWizard() {
           )}
           <div>
             <h2 className="font-display text-xl font-semibold">What are your options?</h2>
-            <p className="text-sm text-ink/80">Give each one a name, a photo, or both. Blank boxes are skipped.</p>
+            <p className="text-sm text-ink/80">Give each one a name, plus a link or photo if you like. Blank boxes are skipped.</p>
           </div>
           {isYesNo(question) && slots.every((s) => !s.text.trim() && !s.image) && (
             <button

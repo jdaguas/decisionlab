@@ -18,7 +18,7 @@ v2 fixes both problems and adds an AI summary.
 - The options step now starts with **three empty option boxes** instead of one text field. You can add more boxes, up to six, or remove them, down to two.
 - Each box has a **photo tile** with a plus and an image icon. This shows that photos work without needing a line of instructions.
 - Press Enter to jump to the next box.
-- Pasted links are detected and confirmed with "🔗 Link saved".
+- Each box has its own optional **link field** under the name, so a listing or menu link never clutters the name. A bare link pasted into the name box moves to the link field, and a link-only option gets its name from the URL.
 - A **"+ Just Yes / No"** shortcut fills in a yes/no decision in one tap.
 - Dropped or pasted photos and links fill the empty boxes first.
 

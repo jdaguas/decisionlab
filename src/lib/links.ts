@@ -44,9 +44,16 @@ export function nameFromUrl(url: string): string {
 /** Split "Tacos el Norte https://…" into a label and a link. Bare links get a name from the URL. */
 export function parseOptionText(text: string): { label: string; url?: string } {
   const m = text.match(URL_IN_TEXT);
-  const url = m ? safeUrl(m[1]) : null;
+  // "Apt (https://…)": the closing bracket isn't part of the link.
+  const raw = m ? m[1].replace(/[)\]>.,;!?]+$/, "") : "";
+  const url = raw ? safeUrl(raw) : null;
   if (!url) return { label: text.trim().slice(0, 80) };
-  const rest = text.replace(m![1], "").replace(/\s*[-–—:|]\s*$/, "").trim();
+  const rest = text
+    .replace(raw, "")
+    .replace(/[(\[<{]\s*[)\]>}]/g, "") // the empty "()" the link left behind
+    .replace(/\s*[-–—:|]\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
   return { label: (rest || nameFromUrl(url)).slice(0, 80), url };
 }
 

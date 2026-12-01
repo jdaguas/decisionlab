@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { uid } from "@/lib/storage";
 import type { Dilemma } from "@/lib/types";
-import { parseOptionText, safeUrl } from "@/lib/links";
+import { nameFromUrl, parseOptionText, safeUrl } from "@/lib/links";
 import { brokenBy } from "@/lib/analysis";
 import { OptionLink } from "./OptionLink";
 import { OptionImage } from "./OptionImage";
@@ -37,8 +37,10 @@ export function removeOption(d: Dilemma, optionId: string): Partial<Dilemma> {
 }
 
 /** Adds an option from free text; a pasted link becomes the option's link. */
-export function addOption(d: Dilemma, text: string): Partial<Dilemma> | null {
-  const { label: l, url } = parseOptionText(text);
+export function addOption(d: Dilemma, text: string, link?: string): Partial<Dilemma> | null {
+  const parsed = parseOptionText(text);
+  const url = safeUrl(link) ?? parsed.url;
+  const l = parsed.label || (url ? nameFromUrl(url) : "");
   if (!l || d.options.length >= 6 || d.options.some((o) => o.label.toLowerCase() === l.toLowerCase())) return null;
   return { options: [...d.options, url ? { id: uid(), label: l, url } : { id: uid(), label: l }] };
 }
@@ -112,12 +114,83 @@ const withoutUrl = ({ url: _u, ...rest }: Option): Option => (void _u, rest);
 const withoutImage = ({ image: _i, imageId: _id, ...rest }: Option): Option => (void _i, void _id, rest);
 
 function AddInline({
-  placeholder, onAdd, max, onPastePhotos, autoFocus, onEscape,
-}: { placeholder: string; onAdd: (v: string) => boolean; max: number; onPastePhotos?: (items: Dropped[]) => void; autoFocus?: boolean; onEscape?: () => void }) {
+  placeholder, onAdd, max, onPastePhotos, autoFocus, onEscape, withLink = false,
+}: {
+  placeholder: string;
+  onAdd: (v: string, link?: string) => boolean;
+  max: number;
+  onPastePhotos?: (items: Dropped[]) => void;
+  autoFocus?: boolean;
+  onEscape?: () => void;
+  /** Show a separate, optional link box under the name. */
+  withLink?: boolean;
+}) {
   const [v, setV] = useState("");
+  const [link, setLink] = useState("");
+  const badLink = !!link.trim() && !safeUrl(link);
   const submit = () => {
-    if (onAdd(v)) setV("");
+    if (badLink) return;
+    if (onAdd(v, link.trim() || undefined)) {
+      setV("");
+      setLink("");
+    }
   };
+  const nameBox = (
+    <input
+      className="input py-1 text-sm"
+      placeholder={placeholder}
+      maxLength={max}
+      value={v}
+      autoFocus={autoFocus}
+      onChange={(e) => setV(e.target.value)}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") onEscape?.();
+      }}
+      onPaste={async (e) => {
+        // A bare link pasted into the name goes to the link box instead.
+        const pasted = e.clipboardData.getData("text/plain").trim();
+        if (withLink && pasted && !pasted.includes(" ") && parseOptionText(pasted).url && !link.trim()) {
+          e.preventDefault();
+          setLink(pasted);
+          return;
+        }
+        // A copied photo (not text) becomes a photo option.
+        if (!onPastePhotos || ![...e.clipboardData.files].some((f) => f.type.startsWith("image/"))) return;
+        e.preventDefault();
+        onPastePhotos(await readTransfer(e.clipboardData));
+      }}
+      aria-label={placeholder}
+    />
+  );
+  if (withLink)
+    return (
+      <form
+        className="w-full space-y-1.5"
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit();
+        }}
+      >
+        {nameBox}
+        <div className="flex items-center gap-1">
+          <div className="relative w-full">
+            <span aria-hidden className="pointer-events-none absolute top-1/2 left-2 -translate-y-1/2 text-xs">🔗</span>
+            <input
+              className={`input py-1 pl-7 text-xs ${badLink ? "border-coral" : ""}`}
+              placeholder="Link (optional)"
+              inputMode="url"
+              maxLength={500}
+              value={link}
+              onChange={(e) => setLink(e.target.value)}
+              onKeyDown={(e) => e.key === "Escape" && onEscape?.()}
+              aria-label="Link (optional)"
+            />
+          </div>
+          <button type="submit" className="btn-ghost" disabled={(!v.trim() && !link.trim()) || badLink}>Add</button>
+        </div>
+        {badLink && <p className="text-xs text-coral">Not a web link. Try https://…</p>}
+      </form>
+    );
   return (
     <form
       className="flex w-full items-center gap-1"
@@ -126,24 +199,7 @@ function AddInline({
         submit();
       }}
     >
-      <input
-        className="input py-1 text-sm"
-        placeholder={placeholder}
-        maxLength={max}
-        value={v}
-        autoFocus={autoFocus}
-        onChange={(e) => setV(e.target.value)}
-        onKeyDown={(e) => {
-          if (e.key === "Escape") onEscape?.();
-        }}
-        onPaste={async (e) => {
-          // A copied photo (not text) becomes a photo option.
-          if (!onPastePhotos || ![...e.clipboardData.files].some((f) => f.type.startsWith("image/"))) return;
-          e.preventDefault();
-          onPastePhotos(await readTransfer(e.clipboardData));
-        }}
-        aria-label={placeholder}
-      />
+      {nameBox}
       <button type="submit" className="btn-ghost" disabled={!v.trim()}>Add</button>
     </form>
   );
@@ -402,13 +458,14 @@ export function DilemmaDetails({ d, update }: Props) {
                 📷 Add photos as options
               </PhotoPicker>
               <AddInline
-                placeholder="Add an option or paste a link"
+                placeholder="Option name"
+                withLink
                 max={600}
                 autoFocus={adding}
                 onEscape={() => setAdding(false)}
                 onPastePhotos={addDropped}
-                onAdd={(v) => {
-                  const p = addOption(d, v);
+                onAdd={(v, link) => {
+                  const p = addOption(d, v, link);
                   if (p) {
                     update(p);
                     setAdding(false);
