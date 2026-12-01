@@ -164,7 +164,7 @@ function OptionSlot({
   const name = `option ${index + 1}`;
   return (
     <li className="card-sub relative flex items-center gap-3 p-2.5 transition focus-within:shadow-[4px_4px_0_0_var(--color-mint)] sm:flex-col sm:items-stretch sm:p-3">
-      <span className="lab-label absolute -top-2.5 left-3 rounded border-[1.5px] border-ink bg-white px-1.5 text-[10px] text-ink/70">Specimen {String.fromCharCode(65 + index)}</span>
+      <span className="lab-label absolute -top-2.5 left-3 rounded border-[1.5px] border-ink bg-white px-1.5 text-[10px] text-ink/70">Option {String.fromCharCode(65 + index)}</span>
       <div className="relative shrink-0">
         <PhotoPicker
           label={slot.image ? `Change photo for ${name}` : `Add a photo to ${name}`}

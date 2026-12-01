@@ -206,7 +206,7 @@ function OptionCard({ d, update, optionId, onRemove, index }: Props & { optionId
         if (url) patchOption((x) => ({ ...x, url }));
       }}
     >
-      <span className="lab-label absolute -top-2.5 left-3 rounded border-[1.5px] border-ink bg-white px-1.5 text-[10px] text-ink/70">Specimen {String.fromCharCode(65 + index)}</span>
+      <span className="lab-label absolute -top-2.5 left-3 rounded border-[1.5px] border-ink bg-white px-1.5 text-[10px] text-ink/70">Option {String.fromCharCode(65 + index)}</span>
       <button
         className="absolute top-2 right-2 rounded px-1.5 text-ink/30 hover:bg-ink/5 hover:text-ink"
         aria-label={`Remove option ${o.label}`}
@@ -347,7 +347,7 @@ export function DilemmaDetails({ d, update }: Props) {
           </div>
         )}
         <h2 className="mb-2 lab-label text-ink">
-          Options <span className="font-normal normal-case tracking-normal text-ink/35">· drag in photos or links</span>
+          Options <span className="ml-1 font-sans text-sm font-medium normal-case tracking-normal text-ink/70">· drag in photos or links</span>
         </h2>
         <ul className="grid gap-x-4 gap-y-6 pt-2 sm:grid-cols-2 lg:grid-cols-3">
           {d.options.map((o, i) => (
@@ -425,7 +425,7 @@ export function DilemmaDetails({ d, update }: Props) {
         {dropNote && <p className="mt-2 text-xs text-ink/50">{dropNote}</p>}
       </div>
 
-      <div className="pt-2">
+      <div className="mt-6 border-t-2 border-dashed border-ink/25 pt-5">
         <h2 className="mb-2 lab-label text-ink">Dealbreakers</h2>
         <div className="flex flex-wrap items-center gap-2">
           {d.dealbreakers.map((b) => (
